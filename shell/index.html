@@ -1,0 +1,60 @@
+<div class="page-header">
+  <h1>数据备份</h1>
+  <p>备份网站文件与数据库</p>
+</div>
+
+<div class="grid">
+  <div class="card col-span-6">
+    <span class="card-label" style="margin-bottom:16px;"><i class="fas fa-hdd" style="margin-right:6px;"></i> 网站文件备份</span>
+    <form name='bakupweb' action="?c=shell&a=bakupweb" method="post" target='_blank'>
+      <div class="form-group">
+        <label class="form-label">设置备份文件密码</label>
+        <input type="text" name='password' required="required" class="form-input" style="max-width:300px;">
+        <div class="help-text">* 备份文件存放在backup目录</div>
+      </div>
+      <input type='submit' value='备份' class="btn btn-primary">
+    </form>
+  </div>
+
+  {{if $user.db_quota>0 && $user.db_type!='sqlsrv'}}
+  <div class="card col-span-6">
+    <span class="card-label" style="margin-bottom:16px;"><i class="fas fa-database" style="margin-right:6px;"></i> 数据库备份</span>
+    <form name='mysqlout' action="?c=shell&a=mysqldumpout" method="post" target='_blank'>
+      <div class="form-group">
+        <label class="form-label">您的数据库密码</label>
+        <input type='password' name='passwd' required="required" class="form-input" style="max-width:300px;">
+      </div>
+      <input type='submit' value='备份' class="btn btn-primary">
+    </form>
+  </div>
+  {{/if}}
+</div>
+
+{{if $user.db_quota>0 && $user.db_type!='sqlsrv'}}
+<div class="card">
+  <span class="card-label" style="margin-bottom:16px;"><i class="fas fa-cloud-download-alt" style="margin-right:6px;"></i> 远程数据库导入</span>
+  <form name='remotemysqldumpin' action="?c=shell&a=remotemysqldumpin" method="post" target='_blank'>
+    <div class="form-row">
+      <span class="form-label">远程数据库IP</span>
+      <input type='text' name='rehost' id='rehost' required="required" class="form-control" style="max-width:300px;">
+    </div>
+    <div class="form-row">
+      <span class="form-label">远程数据库用户名</span>
+      <input type='text' name='reuser' id='reuser' required="required" class="form-control" style="max-width:300px;">
+    </div>
+    <div class="form-row">
+      <span class="form-label">远程数据库密码</span>
+      <input type='password' name='repasswd' id='repasswd' required="required" class="form-control" style="max-width:300px;">
+    </div>
+    <div class="form-row">
+      <span class="form-label">远程数据库名</span>
+      <input type='text' name='redate' id='redate' required="required" class="form-control" style="max-width:300px;">
+    </div>
+    <div class="form-row">
+      <span class="form-label">本地数据库密码</span>
+      <input type='password' name='passwd' required="required" class="form-control" style="max-width:300px;">
+    </div>
+    <input type='submit' value='导入' class="btn btn-primary">
+  </form>
+</div>
+{{/if}}

@@ -1,0 +1,42 @@
+<script src='{{$PSTATIC}}/style/common.js'></script>
+<script>
+var xmlhttp2=new Array();
+var phy_dir = null;
+var uninstall_url = '{{$appinfo.uninstall}}';
+function checkUnstallResult() {
+  var msg='';
+  if (xmlhttp2.readyState==4) {
+    try {
+      if(xmlhttp2.status == 200){
+        var dataArray = xmlhttp2.responseXML.getElementsByTagName('result');
+        code = dataArray[0].getAttribute('code');
+        if(code==201) { setTimeout("checkUninstall()",2000); }
+        else if (code==200) {
+          msg='删除数据完成.';
+          if(uninstall_url!=''){ msg += ' [<a href="'+ uninstall_url +'" target="_blank">点这里继续反安装</a>]'; }
+          msg += ' [<a href="?c=webapp&a=uninstallComplete&id={{$app.id}}">点这里返回</a>]';
+          $('msg').innerHTML = msg;
+        } else { msg = "删除数据出错,错误号=" + code; $('msg').innerHTML = msg; }
+      }
+    } catch(e) { msg='有问题,请联系管理员.'; $('msg').innerHTML = msg; }
+  }
+}
+function checkUninstall() {
+  var url = '?c=webapp&a=ajaxCheckAppinstall&op=uninstall&appid={{$app.appid}}&phy_dir={{$app.phy_dir}}';
+  xmlhttp2 = create_xmlhttp();
+  xmlhttp2.open("GET",url,true);
+  xmlhttp2.onreadystatechange=function(){ checkUnstallResult(); };
+  xmlhttp2.send(null);
+}
+checkUninstall();
+</script>
+
+<div class="page-header">
+  <h1>卸载程序</h1>
+</div>
+
+<div class="card" style="text-align:center;">
+  <div id='msg' style="padding:20px; font-size:15px; color:var(--gray-500);">
+    <i class="fas fa-spinner fa-pulse" style="margin-right:8px;"></i> 正在删除数据...
+  </div>
+</div>

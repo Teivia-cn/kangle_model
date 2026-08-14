@@ -1,0 +1,31 @@
+<div class="page-header">
+  <h1>切换PHP版本</h1>
+</div>
+
+<div class="card" style="max-width:500px;">
+  <span class="card-label" style="margin-bottom:16px;"><i class="fas fa-code" style="margin-right:6px;"></i> PHP版本管理</span>
+  <form action="?c=index&a=phpset&op=change" method="POST" onsubmit="return change_version()">
+    <div class="form-group">
+      <label class="form-label">当前版本</label>
+      <div style="padding:8px 0; font-size:16px; font-weight:500; color:var(--gray-700);">{{$version}}</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">切换版本</label>
+      <select name="v" id="v" style="max-width:300px;">
+        {{foreach from=$versions item=row}}
+        <option value="{{$row}}" {{if $version==$row}}selected{{/if}}>{{$row}}</option>
+        {{/foreach}}
+      </select>
+    </div>
+    <input value="确定切换" type="submit" class="btn btn-warning">
+  </form>
+</div>
+
+<script>
+function change_version() {
+  var v = $("#v").val();
+  if (v == "") return;
+  $.post("?c=index&a=phpset&op=change", {v: v}, function(data) { showAlert(data); window.location.reload(); });
+  return false;
+}
+</script>

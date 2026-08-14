@@ -1,0 +1,19 @@
+<div class="page-header">
+  <h1>{{if $action=='add'}}增加自定义错误{{else}}修改自定义错误{{/if}}</h1>
+</div>
+
+<div class="card" style="max-width:600px;">
+  <span class="card-label" style="margin-bottom:16px;"><i class="fas fa-exclamation-triangle" style="margin-right:6px;"></i> {{if $action=='add'}}增加自定义错误{{else}}修改自定义错误{{/if}}</span>
+  <form name='nodeform' action="?c=info&a={{$action}}" method="post">
+    <div class="form-group">
+      <label class="form-label">错误码</label>
+      <input type='text' name='name' value="{{$info.name}}" size='5' class="form-input" style="max-width:200px;">
+      <div class="help-text">常见错误码：404 没有找到文件</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">URL地址</label>
+      <input type='text' name='value' value="{{$info.value}}" class="form-input" style="max-width:400px;">
+    </div>
+    <input type="submit" value="确定" class="btn btn-primary">
+  </form>
+</div>

@@ -1,0 +1,84 @@
+<div class='pro_msg' style="display:none" id='msg'></div>
+
+<div class="page-header">
+  <h1>伪静态设置</h1>
+  <p>配置Apache格式的URL重写规则</p>
+</div>
+
+<div class="card">
+  <span class="card-label" style="margin-bottom:16px;"><i class="fas fa-exchange-alt" style="margin-right:6px;"></i> 伪静态规则</span>
+  <form action='?c=rewrite&a=edit' method='post'>
+    <div class="form-group">
+      <label class="form-label">网站目录</label>
+      <select name='id' id='dir' style="max-width:400px;">
+        <option value="">-- 请选择 --</option>
+        {{foreach from=$paths key=id item=row}}<option value="{{$id}}" {{if $id==$pathid}}selected{{/if}}>{{$row}}</option>{{/foreach}}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">规则选择</label>
+      <select id='rule' style="max-width:400px;">
+        <option value="0">0.当前</option>
+        {{foreach from=$rules item=row}}<option value="{{$row}}">{{$row}}</option>{{/foreach}}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">规则内容</label>
+      <textarea name='content' id='content' rows="12" style="font-family:var(--font-mono); font-size:13px;">{{$content}}</textarea>
+      <div class="help-text">支持<b>Apache</b>的伪静态规则</div>
+    </div>
+    <div style="display:flex; gap:12px;">
+      <input type='button' value='保存' class="btn btn-primary" onclick='edit_rewrite();'>
+      <input type='button' value='重置' class="btn btn-secondary" onclick='del_rewrite();'>
+    </div>
+  </form>
+  <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--gray-200); font-size:13px; color:var(--gray-400); line-height:1.8;">
+    <li>请选择您的应用，若设置伪静态后网站无法正常访问，请尝试点击重置</li>
+    <li>您可以对伪静态规则进行修改，修改完后保存即可。</li>
+  </div>
+</div>
+
+<script>
+function edit_rewrite() {
+  var id = $("#dir").val();
+  var content = $("#content").val();
+  if (id == '') { return showAlert('请选择网站目录'); }
+  $.ajax({
+    type: "POST", url: '?c=rewrite&a=edit',
+    data: {id: id, content: content},
+    success: function(msg) {
+      if (msg == "成功") { showAlert('保存成功！'); window.location.reload(); }
+      else { showAlert(msg); }
+    }, error: function() { showAlert('数据加载失败'); }
+  });
+}
+function del_rewrite() {
+  var id = $("#dir").val();
+  if (id == '') { return showAlert('请选择网站目录'); }
+  showConfirm("确定删除伪静态规则吗?", function() {
+    $.ajax({
+      type: 'POST', url: '?c=rewrite&a=del',
+      data: {id: id},
+      success: function(msg) {
+        if (msg != "成功") { return showAlert(msg); }
+        window.location.reload();
+      }, error: function() { showAlert('数据加载失败'); }
+    });
+  });
+}
+$(document).ready(function() {
+  $("#dir").change(function() {
+    if ($(this).val() != '') { window.location.href = '?c=rewrite&a=show&id=' + encodeURIComponent($(this).val()); }
+  });
+  $("#rule").change(function() {
+    var name = $(this).val();
+    if (name != '0') {
+      $.ajax({
+        type: 'GET', dataType: 'json', url: '?c=rewrite&a=getRule&name=' + encodeURIComponent(name),
+        success: function(data) { if (data.code == 0) { $("#content").val(data.content); } else { showAlert(data.msg || '规则读取失败'); } },
+        error: function() { showAlert('数据加载失败'); }
+      });
+    }
+  });
+});
+</script>

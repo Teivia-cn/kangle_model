@@ -1,0 +1,182 @@
+.modal-box.webftp-editor-dialog {
+  width: calc(100vw - 24px) !important;
+  max-width: 1600px !important;
+  height: calc(100vh - 24px) !important;
+  max-height: calc(100vh - 24px) !important;
+  overflow: hidden !important;
+  border-radius: 14px !important;
+  padding: 0 !important;
+  background: #0b1220 !important;
+}
+
+.webftp-editor {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: #0b1220;
+  color: #dbeafe;
+}
+
+.webftp-editor-header,
+.webftp-editor-footer {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 12px;
+  padding: 12px 16px;
+  border-color: rgba(148, 163, 184, 0.16);
+  background: #111827;
+}
+
+.webftp-editor-header {
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.webftp-editor-title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  color: #f8fafc;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.webftp-editor-title i { color: #60a5fa; }
+
+.webftp-editor-filename {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.webftp-editor-language {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(96, 165, 250, 0.16);
+  color: #93c5fd;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.webftp-editor-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.webftp-editor-actions .btn { white-space: nowrap; }
+
+.webftp-editor-workspace {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  background: #0b1220;
+}
+
+.webftp-editor-highlight,
+.webftp-editor-textarea {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 18px 20px;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  font-family: Consolas, Monaco, "SF Mono", Menlo, monospace;
+  font-size: 14px;
+  font-variant-ligatures: none;
+  font-weight: 400;
+  line-height: 1.65;
+  tab-size: 2;
+  text-align: left;
+  white-space: pre;
+  word-break: normal;
+  overflow: auto;
+}
+
+.webftp-editor-highlight { margin: 0; }
+
+.webftp-editor-highlight {
+  z-index: 1;
+  pointer-events: none;
+  color: #dbeafe;
+  scrollbar-width: none;
+}
+
+.webftp-editor-highlight::-webkit-scrollbar { display: none; }
+.webftp-editor-highlight.is-hidden { display: none; }
+
+.webftp-editor-textarea {
+  z-index: 2;
+  resize: none;
+  background: transparent;
+  color: transparent;
+  caret-color: #f8fafc;
+  -webkit-text-fill-color: transparent;
+}
+
+.webftp-editor-textarea.webftp-editor-plain {
+  color: #dbeafe;
+  -webkit-text-fill-color: #dbeafe;
+}
+
+.webftp-editor-textarea::selection {
+  background: rgba(59, 130, 246, 0.38);
+}
+
+.webftp-editor-footer {
+  justify-content: space-between;
+  min-height: 40px;
+  padding-top: 9px;
+  padding-bottom: 9px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.webftp-editor-footer-left,
+.webftp-editor-footer-right {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 14px;
+}
+
+.webftp-editor-status { white-space: nowrap; }
+.webftp-editor-shortcut { color: #64748b; }
+
+.webftp-token-comment { color: #64748b; font-style: italic; }
+.webftp-token-string { color: #fcd34d; }
+.webftp-token-keyword { color: #c4b5fd; font-weight: 600; }
+.webftp-token-number { color: #fb923c; }
+.webftp-token-operator { color: #93c5fd; }
+.webftp-token-tag { color: #67e8f9; }
+.webftp-token-attribute { color: #a7f3d0; }
+.webftp-token-doctype { color: #cbd5e1; }
+
+@media (max-width: 640px) {
+  .modal-box.webftp-editor-dialog {
+    width: 100vw !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    border-radius: 0 !important;
+  }
+
+  .webftp-editor-header,
+  .webftp-editor-footer { padding-right: 10px; padding-left: 10px; }
+  .webftp-editor-textarea,
+  .webftp-editor-highlight { padding: 14px; font-size: 13px; }
+  .webftp-editor-shortcut { display: none; }
+  .webftp-editor-actions .btn { padding-right: 9px; padding-left: 9px; }
+}

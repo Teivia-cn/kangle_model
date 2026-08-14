@@ -1,0 +1,437 @@
+<script type='text/javascript'>
+var webmit = '{{$user.web_quota}}';
+if (webmit == '') { webmit = 0; }
+if (webmit > 0) {
+  var web_used = '{{$quota.web_used}}';
+  if (web_used == '') { web_used = 0; }
+  var web_use_len = (web_used / webmit) * 100;
+  var dbmit = '{{$quota.db_limit}}';
+  var db_used = '{{$quota.db_used}}';
+  if (db_used == '') { db_used = 0; }
+  if (dbmit == "") { dbmit = 0; }
+  if (dbmit > 0) { var db_use_len = (db_used / dbmit) * 100; }
+  jQuery(document).ready(function() {
+    if (web_use_len != null && web_use_len != 'undefined') {
+      if (web_use_len < 1) { web_use_len = 1; }
+      if (web_use_len > 100) { web_use_len = 100; }
+      jQuery("#webdd").html("WEB磁盘：" + webmit + "M（已用" + web_use_len.toFixed(2) + "%）");
+      jQuery("#webp").css("width", web_use_len.toFixed(2) + "%");
+    }
+    if (db_use_len != null && db_use_len != 'undefined') {
+      if (db_use_len < 1) { db_use_len = 1; }
+      if (db_use_len > 100) { db_use_len = 100; }
+      jQuery("#db").html("数据库空间：" + dbmit + "M（已用" + db_use_len.toFixed(2) + "%）");
+      jQuery("#dbp").css("width", db_use_len.toFixed(2) + "%");
+    }
+  });
+}
+
+var zongLiuLiang = document.getElementById("liuLiang");
+var yiYong = document.getElementById("yiYong");
+if (zongLiuLiang && yiYong) {
+  var zll = zongLiuLiang.innerHTML;
+  var yy = yiYong.innerHTML;
+  var bfb = yy / zll * 100 + "%";
+  if (bfb == "NaN%") { bfb = "不限流量"; }
+  document.getElementById("baiFenBi") && (document.getElementById("baiFenBi").innerHTML = bfb);
+}
+
+var pie = {
+  run: function(opts) {
+    if (!opts.id) throw new Error("must be canvas id.");
+    var canvas = document.getElementById(opts.id), ctx;
+    if (canvas && (ctx = canvas.getContext("2d"))) {
+      canvas.width = canvas.height = "200";
+      var noop = function() {};
+      var before = opts.onBefore || noop;
+      var after = opts.onAfter || noop;
+      before(ctx);
+      ctx.fillStyle = opts.color || 'rgb(103, 119, 239)';
+      var step = opts.step || 1;
+      var i = 0, rage = 360 * (opts.percent || 0);
+      var sRage = -Math.PI * 0.5;
+      var djs = function() {
+        i = i + step;
+        if (i <= rage) {
+          ctx.beginPath();
+          ctx.moveTo(100, 100);
+          ctx.arc(100, 100, 100, sRage, Math.PI * 2 * (i / 360) + sRage);
+          ctx.fill();
+          setTimeout(djs, opts.delay || 10);
+        } else { after(ctx); }
+      };
+      djs();
+    }
+  }
+};
+if ($(".jqm-round-wrap").length > 0) {
+  var p = 0;
+  var len = $(".jqm-round-wrap").length;
+  for (p = 0; p < len; p++) {
+    var k = $("#jqm-round-sector" + p).next(".jqm-round-circle").find("p").html();
+    k = percentTofloat(k);
+    pie.run({
+      id: "jqm-round-sector" + p, percent: k,
+      onBefore: function(ctx) {
+        ctx.fillStyle = '#e8e8e8';
+        ctx.beginPath();
+        ctx.moveTo(100, 100);
+        ctx.arc(100, 100, 100, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+  }
+}
+function percentTofloat(km) {
+  if (km.substring(km.length - 1, km.length) == "%") {
+    km = km.substring(0, km.length - 1);
+    km = km / 100;
+  }
+  return km;
+}
+</script>
+
+<!-- Page Header -->
+<div class="page-header">
+  <h1>面板首页</h1>
+  <p>{{if $user.cdn==0}}主机状态{{else}}CDN状态{{/if}}概览与快捷管理</p>
+</div>
+
+<!-- Status & Stats Row -->
+<div class="grid">
+  <div class="card col-span-4">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+      <span class="card-label"><i class="fas fa-heartbeat" style="margin-right:6px;"></i> {{if $user.cdn==0}}主机状态{{else}}CDN状态{{/if}}</span>
+      {{if $user.status==3}}
+        <span class="badge badge-red"><span class="badge-dot orange"></span> 数据库超限</span>
+      {{elseif $user.status==2}}
+        <span class="badge badge-red"><span class="badge-dot orange"></span> 流量超限</span>
+      {{elseif $user.status==1}}
+        <span class="badge badge-red"><span class="badge-dot red"></span> 暂停</span>
+      {{else}}
+        <span class="badge badge-green"><span class="badge-dot green"></span> 正常</span>
+      {{/if}}
+    </div>
+    <div style="margin-top:12px;">
+      {{if $user.cdn==0}}
+      <div class="progress-row" style="display:flex; align-items:center; gap:8px; padding:4px 0;">
+        <span class="label" style="font-size:13px; color:var(--gray-500); width:80px; flex-shrink:0;" id="webdd">网页空间</span>
+        <div class="progress-track" style="flex:1; height:4px; background:var(--gray-200); border-radius:4px; overflow:hidden;">
+          <div id="webp" class="fill" style="height:100%; border-radius:4px; background:var(--blue); width:0%;"></div>
+        </div>
+      </div>
+      {{if $quota.db_limit}}
+      <div class="progress-row" style="display:flex; align-items:center; gap:8px; padding:4px 0;">
+        <span class="label" style="font-size:13px; color:var(--gray-500); width:80px; flex-shrink:0;" id="db">数据库空间</span>
+        <div class="progress-track" style="flex:1; height:4px; background:var(--gray-200); border-radius:4px; overflow:hidden;">
+          <div id="dbp" class="fill" style="height:100%; border-radius:4px; background:var(--orange); width:0%;"></div>
+        </div>
+      </div>
+      {{/if}}
+      {{/if}}
+    </div>
+    <div style="margin-top:8px; font-size:13px; color:var(--gray-500); line-height:1.8;">
+      <p>月流量：{{if $user.flow_limit}}<span id="liuLiang">{{$user.flow_limit}}</span>G{{else}}不限{{/if}}（已用：{{number_format($flow.flow/1024,2)}}M / <span id="yiYong">{{number_format($flow.flow/1024/1024,2)}}</span> G）</p>
+      <p>{{if $user.cdn==0}}绑定域名限制：{{if $user.domain==-1}}不限{{else}}{{$user.domain}}个{{/if}} | 最大连接数：{{if $user.max_connect==0}}不限{{else}}{{$user.max_connect}}{{/if}}{{/if}}</p>
+      <p>{{if $user.cdn==0}}缓存命中率：{{if $flow.flow>0}}{{number_format($flow.flow_cache*100/$flow.flow,2)}}%{{else}}0%{{/if}}{{/if}} | 带宽：{{if $user.speed_limit==0}}不限{{else}}{{$user.speed_limit/1024/1024*8}}Mbps{{/if}}</p>
+      {{if $user.cdn==0}}
+      <p>语言及版本：{{if $user.module}}{{$user.module}}{{else}}{{$user.templete}}:{{$user.subtemplete}}{{/if}}</p>
+      {{/if}}
+    </div>
+    {{if $user.cdn==0}}
+    <div style="margin-top:auto; padding-top:12px;">
+      <button class="card-action" onclick="rebootProcess();"><i class="fas fa-redo-alt"></i> 重启主机</button>
+    </div>
+    {{else}}
+    <div style="margin-top:auto; padding-top:12px;">
+      <button class="card-action" onclick="rebootProcess();"><i class="fas fa-redo-alt"></i> 重启 CDN</button>
+    </div>
+    {{/if}}
+  </div>
+
+  {{if $user.cdn==0 && $quota.db_limit}}
+  <div class="card col-span-4">
+    <span class="card-label"><i class="fas fa-database" style="margin-right:6px;"></i> 数据库信息</span>
+    <div style="margin-top:10px; font-size:13px; color:var(--gray-500); line-height:1.8;">
+      {{if $user.db_type!='sqlsrv'}}
+      <p>数据库地址：{{$node.db_host}}</p>
+      <p>数据库端口：{{$node.db_port}}</p>
+      {{/if}}
+      <p>数据库名：{{$user.db_name}}</p>
+      <p>数据库用户名：{{$user.db_name}}</p>
+    </div>
+    <div style="margin-top:auto; padding-top:12px;">
+      <button class="card-action" onclick="window.open('http://{{$smarty.server.SERVER_NAME}}:3313/mysql/?pma_username={{$user.db_name}}','_blank')"><i class="fas fa-external-link-alt"></i> phpMyAdmin</button>
+    </div>
+  </div>
+  {{/if}}
+
+  {{if $user.cdn==0}}
+  <div class="card col-span-4">
+    <span class="card-label"><i class="fas fa-upload" style="margin-right:6px;"></i> FTP账号信息</span>
+    <div style="margin-top:10px; font-size:13px; color:var(--gray-500); line-height:1.8;">
+      <p>FTP地址：{{$smarty.server.SERVER_NAME}}</p>
+      <p>FTP端口：21</p>
+      <p>FTP用户名：{{$user.name}}</p>
+      <p>FTP密码：同控制面板登录密码</p>
+    </div>
+    {{if $webftp_url}}
+    <div style="margin-top:auto; padding-top:12px;">
+      <button class="card-action" onclick="window.open('{{$webftp_url}}','_blank')"><i class="fas fa-folder-open"></i> 在线文件管理器</button>
+    </div>
+    {{/if}}
+  </div>
+  {{else}}
+  <div class="card col-span-4">
+    <span class="card-label"><i class="fas fa-chart-ring" style="margin-right:6px;"></i> 仪表盘</span>
+    <div style="margin-top:10px; display:flex; gap:24px;">
+      <div class="jiaZai" style="text-align:center;">
+        <h6 style="font-size:12px; color:var(--gray-400); margin-bottom:8px;">缓存命中率</h6>
+        <div class="jqm-round-wrap" style="display:inline-block; position:relative; width:100px; height:100px; overflow:hidden; border-radius:65px;">
+          <div class="jqm-round-bg" style="position:absolute; width:100px; height:100px; background:rgb(103,119,239); border-radius:65px;"></div>
+          <canvas id="jqm-round-sector0" class="jqm-round-sector" style="position:absolute; width:100px; height:100px;"></canvas>
+          <div class="jqm-round-circle" style="position:absolute; background:#fff; width:94px; height:94px; left:2.5px; top:2.5px; z-index:10; border-radius:60px; display:flex; align-items:center; justify-content:center;">
+            <p style="font-size:14px; font-weight:700;">{{if $flow.flow>0}}{{number_format($flow.flow_cache*100/$flow.flow,2)}}%{{else}}0%{{/if}}</p>
+          </div>
+        </div>
+      </div>
+      <div class="jiaZai" style="text-align:center;">
+        <h6 style="font-size:12px; color:var(--gray-400); margin-bottom:8px;">已使用流量</h6>
+        <div class="jqm-round-wrap" style="display:inline-block; position:relative; width:100px; height:100px; overflow:hidden; border-radius:65px;">
+          <div class="jqm-round-bg" style="position:absolute; width:100px; height:100px; background:rgb(103,119,239); border-radius:65px;"></div>
+          <canvas id="jqm-round-sector1" class="jqm-round-sector" style="position:absolute; width:100px; height:100px;"></canvas>
+          <div class="jqm-round-circle" style="position:absolute; background:#fff; width:94px; height:94px; left:2.5px; top:2.5px; z-index:10; border-radius:60px; display:flex; align-items:center; justify-content:center;">
+            <p id="baiFenBi" style="font-size:14px; font-weight:700;">100%</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {{/if}}
+</div>
+
+{{if $user.cdn==0 && count($subtempletes)>1 && $user.cs==1}}
+<div class="grid">
+  <div class="card col-span-12">
+    <span class="card-label"><i class="fas fa-code-branch" style="margin-right:6px;"></i> PHP版本切换</span>
+    <div style="margin-top:8px;">
+      <form name='frm' action='?c=index&a=changeSubtemplete' method='post' style="display:flex; align-items:center; gap:12px;">
+        <span style="font-size:14px; color:var(--gray-500);">当前版本：{{$user.subtemplete}}</span>
+        <select name='subtemplete' onchange='frm.submit()' style="width:auto; padding:6px 12px;">
+          <option value=''>-- 请选择版本 --</option>
+          {{foreach from=$subtempletes item=subtemplete}}
+          <option value='{{$subtemplete}}'{{if $subtemplete==$user.subtemplete}}selected{{/if}}>{{$subtemplete}}</option>
+          {{/foreach}}
+        </select>
+      </form>
+    </div>
+    {{if $module_link}}
+    <div style="margin-top:8px; font-size:13px; color:var(--gray-500);">{{$module_link}}</div>
+    {{/if}}
+  </div>
+</div>
+{{/if}}
+
+<!-- Quick Functions Grid -->
+<div class="page-header" style="margin-bottom:16px;">
+  <h1 style="font-size:20px;">快捷功能</h1>
+</div>
+<div class="grid">
+  <div class="card col-span-3" style="cursor:pointer;" onclick="window.location='?c=domain&a=show'">
+    <div style="text-align:center; padding:12px 0;">
+      <i class="fas fa-globe" style="font-size:32px; color:var(--blue); margin-bottom:8px;"></i>
+      <div style="font-size:14px; font-weight:500; color:var(--gray-700);">域名绑定</div>
+    </div>
+  </div>
+  <div class="card col-span-3" style="cursor:pointer;" onclick="window.location='?c=session&a=changePasswordForm'">
+    <div style="text-align:center; padding:12px 0;">
+      <i class="fas fa-lock" style="font-size:32px; color:var(--orange); margin-bottom:8px;"></i>
+      <div style="font-size:14px; font-weight:500; color:var(--gray-700);">修改密码</div>
+    </div>
+  </div>
+  <div class="card col-span-3" style="cursor:pointer;" onclick="window.location='?c=speed&a=speedFrom'">
+    <div style="text-align:center; padding:12px 0;">
+      <i class="fas fa-tachometer-alt" style="font-size:32px; color:var(--green); margin-bottom:8px;"></i>
+      <div style="font-size:14px; font-weight:500; color:var(--gray-700);">带宽限制</div>
+    </div>
+  </div>
+  <div class="card col-span-3" style="cursor:pointer;" onclick="window.location='?c=cache&a=cacheFrom'">
+    <div style="text-align:center; padding:12px 0;">
+      <i class="fas fa-database" style="font-size:32px; color:var(--teal); margin-bottom:8px;"></i>
+      <div style="font-size:14px; font-weight:500; color:var(--gray-700);">缓存设置</div>
+    </div>
+  </div>
+  <div class="card col-span-3" style="cursor:pointer;" onclick="window.location='?c=cacheclean&a=cachecleanFrom'">
+    <div style="text-align:center; padding:12px 0;">
+      <i class="fas fa-eraser" style="font-size:32px; color:var(--red); margin-bottom:8px;"></i>
+      <div style="font-size:14px; font-weight:500; color:var(--gray-700);">清除缓存</div>
+    </div>
+  </div>
+  {{if $user.cdn==0}}
+  <div class="card col-span-3" style="cursor:pointer;" onclick="window.location='?c=info&a=showErrorPage'">
+    <div style="text-align:center; padding:12px 0;">
+      <i class="fas fa-exclamation-triangle" style="font-size:32px; color:#af52de; margin-bottom:8px;"></i>
+      <div style="font-size:14px; font-weight:500; color:var(--gray-700);">自定义错误页</div>
+    </div>
+  </div>
+  <div class="card col-span-3" style="cursor:pointer;" onclick="window.location='?c=response&a=gzipFrom'">
+    <div style="text-align:center; padding:12px 0;">
+      <i class="fas fa-compress-alt" style="font-size:32px; color:#34c759; margin-bottom:8px;"></i>
+      <div style="font-size:14px; font-weight:500; color:var(--gray-700);">GZIP压缩</div>
+    </div>
+  </div>
+  <div class="card col-span-3" style="cursor:pointer;" onclick="window.location='?c=mime&a=mimeFrom'">
+    <div style="text-align:center; padding:12px 0;">
+      <i class="fas fa-file-code" style="font-size:32px; color:#007aff; margin-bottom:8px;"></i>
+      <div style="font-size:14px; font-weight:500; color:var(--gray-700);">MIME设置</div>
+    </div>
+  </div>
+  <div class="card col-span-3" style="cursor:pointer;" onclick="window.location='?c=indexfile&a=indexfileFrom'">
+    <div style="text-align:center; padding:12px 0;">
+      <i class="fas fa-home" style="font-size:32px; color:#ff9500; margin-bottom:8px;"></i>
+      <div style="font-size:14px; font-weight:500; color:var(--gray-700);">默认首页文件</div>
+    </div>
+  </div>
+  <div class="card col-span-3" style="cursor:pointer;" onclick="window.location='?c=rewrite&a=rewriteFrom'">
+    <div style="text-align:center; padding:12px 0;">
+      <i class="fas fa-exchange-alt" style="font-size:32px; color:#5856d6; margin-bottom:8px;"></i>
+      <div style="font-size:14px; font-weight:500; color:var(--gray-700);">域名跳转</div>
+    </div>
+  </div>
+  <div class="card col-span-3" style="cursor:pointer;" onclick="rebootProcess();">
+    <div style="text-align:center; padding:12px 0;">
+      <i class="fas fa-redo-alt" style="font-size:32px; color:#ff3b30; margin-bottom:8px;"></i>
+      <div style="font-size:14px; font-weight:500; color:var(--gray-700);">重启主机</div>
+    </div>
+  </div>
+  {{/if}}
+</div>
+
+{{if $user.cdn==0 && $dbadmin_url}}
+<div class="page-header" style="margin-bottom:16px;">
+  <h1 style="font-size:20px;">数据库管理</h1>
+</div>
+<div class="grid">
+  <div class="card col-span-3" style="cursor:pointer;" onclick="window.open('{{$dbadmin_url}}','_blank')">
+    <div style="text-align:center; padding:12px 0;">
+      <i class="fas fa-database" style="font-size:32px; color:#34c759; margin-bottom:8px;"></i>
+      <div style="font-size:14px; font-weight:500; color:var(--gray-700);">phpMyAdmin</div>
+    </div>
+  </div>
+</div>
+{{/if}}
+
+{{if $user.cdn==0}}
+<div class="page-header" style="margin-bottom:16px;">
+  <h1 style="font-size:20px;">FTP/文件管理</h1>
+</div>
+<div class="grid">
+  {{if $webftp_url}}
+  <div class="card col-span-3" style="cursor:pointer;" onclick="window.open('{{$webftp_url}}','_blank')">
+    <div style="text-align:center; padding:12px 0;">
+      <i class="fas fa-folder-open" style="font-size:32px; color:var(--blue); margin-bottom:8px;"></i>
+      <div style="font-size:14px; font-weight:500; color:var(--gray-700);">在线文件管理器</div>
+    </div>
+  </div>
+  {{/if}}
+  <div class="card col-span-3" style="cursor:pointer;" onclick="window.location='?c=shell&a=index'">
+    <div style="text-align:center; padding:12px 0;">
+      <i class="fas fa-hdd" style="font-size:32px; color:var(--orange); margin-bottom:8px;"></i>
+      <div style="font-size:14px; font-weight:500; color:var(--gray-700);">数据备份</div>
+    </div>
+  </div>
+  {{if $user.ftp>0}}
+  <div class="card col-span-3" style="cursor:pointer;" onclick="window.location='?c=index&a=ftpForm'">
+    <div style="text-align:center; padding:12px 0;">
+      <i class="fas fa-upload" style="font-size:32px; color:var(--green); margin-bottom:8px;"></i>
+      <div style="font-size:14px; font-weight:500; color:var(--gray-700);">FTP设置</div>
+    </div>
+  </div>
+  {{/if}}
+  {{if $user.ssi}}
+  <div class="card col-span-3" style="cursor:pointer;" onclick="window.location='?c=ssi&a=show'">
+    <div style="text-align:center; padding:12px 0;">
+      <i class="fas fa-cogs" style="font-size:32px; color:#af52de; margin-bottom:8px;"></i>
+      <div style="font-size:14px; font-weight:500; color:var(--gray-700);">SSI设置</div>
+    </div>
+  </div>
+  {{/if}}
+</div>
+{{/if}}
+
+<div class="page-header" style="margin-bottom:16px;">
+  <h1 style="font-size:20px;">安全设置</h1>
+</div>
+<div class="grid">
+  <div class="card col-span-3" style="cursor:pointer;" onclick="window.location='?c=banip&a=addTableFrom'">
+    <div style="text-align:center; padding:12px 0;">
+      <i class="fas fa-ban" style="font-size:32px; color:#ff3b30; margin-bottom:8px;"></i>
+      <div style="font-size:14px; font-weight:500; color:var(--gray-700);">IP黑名单</div>
+    </div>
+  </div>
+  <div class="card col-span-3" style="cursor:pointer;" onclick="window.location='?c=protection&a=addProtectionTableFrom'">
+    <div style="text-align:center; padding:12px 0;">
+      <i class="fas fa-link" style="font-size:32px; color:#5856d6; margin-bottom:8px;"></i>
+      <div style="font-size:14px; font-weight:500; color:var(--gray-700);">防盗链</div>
+    </div>
+  </div>
+  <div class="card col-span-3" style="cursor:pointer;" onclick="window.location='?c=antisql&a=antisqlFrom'">
+    <div style="text-align:center; padding:12px 0;">
+      <i class="fas fa-shield-virus" style="font-size:32px; color:#34c759; margin-bottom:8px;"></i>
+      <div style="font-size:14px; font-weight:500; color:var(--gray-700);">防SQL注入</div>
+    </div>
+  </div>
+  <div class="card col-span-3" style="cursor:pointer;" onclick="window.location='?c=antiupload&a=antiuploadFrom'">
+    <div style="text-align:center; padding:12px 0;">
+      <i class="fas fa-skull-crossbones" style="font-size:32px; color:#ff9500; margin-bottom:8px;"></i>
+      <div style="font-size:14px; font-weight:500; color:var(--gray-700);">防木马上传</div>
+    </div>
+  </div>
+  <div class="card col-span-3" style="cursor:pointer;" onclick="window.location='?c=anticc&a=anticcFrom'">
+    <div style="text-align:center; padding:12px 0;">
+      <i class="fas fa-shield-alt" style="font-size:32px; color:var(--blue); margin-bottom:8px;"></i>
+      <div style="font-size:14px; font-weight:500; color:var(--gray-700);">防CC攻击</div>
+    </div>
+  </div>
+</div>
+
+<div class="page-header" style="margin-bottom:16px;">
+  <h1 style="font-size:20px;">高级管理</h1>
+</div>
+<div class="grid">
+  <div class="card col-span-3" style="cursor:pointer;" onclick="window.location='?c=flow&a=viewFlow&t=day'">
+    <div style="text-align:center; padding:12px 0;">
+      <i class="fas fa-chart-line" style="font-size:32px; color:#007aff; margin-bottom:8px;"></i>
+      <div style="font-size:14px; font-weight:500; color:var(--gray-700);">流量图</div>
+    </div>
+  </div>
+  <div class="card col-span-3" style="cursor:pointer;" onclick="window.location='?c=connection&a=connectionFrom'">
+    <div style="text-align:center; padding:12px 0;">
+      <i class="fas fa-network-wired" style="font-size:32px; color:#34c759; margin-bottom:8px;"></i>
+      <div style="font-size:14px; font-weight:500; color:var(--gray-700);">连接信息</div>
+    </div>
+  </div>
+  {{if $user.cdn==0}}
+  <div class="card col-span-3" style="cursor:pointer;" onclick="window.location='?c=capability&a=capabilityFrom'">
+    <div style="text-align:center; padding:12px 0;">
+      <i class="fas fa-microchip" style="font-size:32px; color:#ff9500; margin-bottom:8px;"></i>
+      <div style="font-size:14px; font-weight:500; color:var(--gray-700);">性能分析</div>
+    </div>
+  </div>
+  {{if $user.cron>0}}
+  <div class="card col-span-3" style="cursor:pointer;" onclick="window.location='?c=cron&a=index'">
+    <div style="text-align:center; padding:12px 0;">
+      <i class="far fa-clock" style="font-size:32px; color:#af52de; margin-bottom:8px;"></i>
+      <div style="font-size:14px; font-weight:500; color:var(--gray-700);">计划任务</div>
+    </div>
+  </div>
+  {{/if}}
+  <div class="card col-span-3" style="cursor:pointer;" onclick="window.location='?c=httpauth&a=index'">
+    <div style="text-align:center; padding:12px 0;">
+      <i class="fas fa-user-lock" style="font-size:32px; color:#5856d6; margin-bottom:8px;"></i>
+      <div style="font-size:14px; font-weight:500; color:var(--gray-700);">HTTP认证</div>
+    </div>
+  </div>
+  {{/if}}
+</div>
+<div style="height:40px;"></div>

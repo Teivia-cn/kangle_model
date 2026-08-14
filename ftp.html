@@ -1,0 +1,23 @@
+<div class="page-header">
+  <h1>FTP设置</h1>
+  <p>管理FTP访问权限与目录</p>
+</div>
+
+<div class="card">
+  <span class="card-label" style="margin-bottom:16px;"><i class="fas fa-upload" style="margin-right:6px;"></i> FTP设置 <a href="ftp://{{$user.name}}@{{gethostbyname($smarty.server.SERVER_NAME)}}" target='_blank' class="btn btn-sm btn-success" style="margin-left:8px;"><i class="fas fa-external-link-alt"></i> 在线FTP</a></span>
+  <form action='?c=index&a=ftp' method='post'>
+    <div class="form-group">
+      <label class="form-label">FTP开关</label>
+      <div class="radio-group">
+        <label class="radio-wrap"><input type="radio" name='ftp' value='1' {{if $user.ftp==1}}checked{{/if}}> 启用</label>
+        <label class="radio-wrap"><input type="radio" name="ftp" value='2' {{if $user.ftp==2}}checked{{/if}}> 禁用</label>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">FTP目录</label>
+      <input name="ftp_subdir" type='text' placeholder="默认为根目录" value="{{$user.ftp_subdir}}" class="form-input" style="max-width:400px;">
+      <div class="help-text">* 多级目录格式如：wwwroot/view/default</div>
+    </div>
+    <input type='submit' value='提交' class="btn btn-primary">
+  </form>
+</div>

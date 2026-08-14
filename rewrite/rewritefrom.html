@@ -1,0 +1,59 @@
+<script src='{{$STATIC}}js/rewrite.js'></script>
+
+<div class="page-header">
+  <h1>域名跳转</h1>
+  <p>管理域名301/302跳转规则</p>
+</div>
+
+<div class="card" style="margin-bottom:24px;">
+  <span class="card-label" style="margin-bottom:12px;"><i class="fas fa-list" style="margin-right:6px;"></i> 跳转规则列表</span>
+  <div class="table-wrap">
+    <table class="card-table">
+      <thead><tr><th>操作</th><th>序列</th><th>域名</th><th>跳转到域名</th><th>跳转代码</th></tr></thead>
+      <tbody>
+        {{foreach from=$res item=row}}
+        <tr>
+          <td><a href="javascript:rewrite_del('{{$row.id}}')" style="color:var(--red);">删除</a></td>
+          <td>{{$row.id}}</td>
+          <td>{{$row.host}}</td>
+          <td>{{$row.dst}}</td>
+          <td>{{$row.code}}</td>
+        </tr>
+        {{/foreach}}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <span class="card-label" style="margin-bottom:16px;"><i class="fas fa-plus-circle" style="margin-right:6px;"></i> 功能参数设置</span>
+  <form action='?c=rewrite&a=rewriteAdd' method='post' name='form'>
+    <div class="form-group">
+      <div style="display:flex; align-items:center; gap:16px;">
+        <span class="form-label" style="margin-bottom:0;">功能开关</span>
+        {{if $at==0}}
+          <a href="?c=rewrite&a=rewriteCheckOn&status=1" class="btn btn-danger btn-sm"><i class="fas fa-times"></i> 当前状态：关闭</a>
+        {{else}}
+          <a href="?c=rewrite&a=rewriteCheckOn&status=2" class="btn btn-success btn-sm"><i class="fas fa-check"></i> 当前状态：开启</a>
+        {{/if}}
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">域名</label>
+      <input name="host" id='host' class="form-input" style="max-width:300px;">
+      <div class="help-text">* 要做跳转的域名地址</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">跳转到域名</label>
+      <input name='dst' id='dst' class="form-input" style="max-width:300px;">
+      <div class="help-text">* 要跳转到的目标域名地址</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">跳转代码</label>
+      <input name='code' value='301' id='code' class="form-input" style="max-width:150px;">
+      <div class="help-text">* 301, 302 <a href='javascript:help();' style="color:var(--red);">帮助? 演示</a></div>
+    </div>
+    <input type='button' value='提交' onclick='rewrite_add();' class="btn btn-primary">
+  </form>
+</div>
+<script>form.host.focus();</script>

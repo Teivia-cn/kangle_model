@@ -1,0 +1,23 @@
+<div class="page-header">
+  <h1>程序安装</h1>
+  <p>正在安装 {{$appname}} V{{$appver}}</p>
+</div>
+
+<div class="card" style="max-width:600px;">
+  <span class="card-label" style="margin-bottom:16px;"><i class="fas fa-download" style="margin-right:6px;"></i> 安装配置</span>
+  <form id="form1" name="form1" method="post" action="?c=webapp&a=install&step=1&appid={{$appid}}&appname={{$appname}}&appver={{$appver}}">
+    <div class="form-group">
+      <label class="form-label">安装域名</label>
+      <select name='domain' style="max-width:300px;">
+        {{foreach from=$domain item=row}}
+        <option value='{{$row}}'>{{$row}}</option>
+        {{/foreach}}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">安装目录</label>
+      <input name="dir" type="text" value="{{$dir}}" class="form-input" style="max-width:300px;">
+    </div>
+    <input type="submit" value="下一步" class="btn btn-primary">
+  </form>
+</div>

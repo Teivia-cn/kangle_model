@@ -1,0 +1,12 @@
+<div class="page-header">
+  <h1>程序安装 - 域名未解析</h1>
+</div>
+
+<div class="alert alert-warning">
+  <i class="fas fa-exclamation-triangle"></i> 您的域名 <strong>{{$domain}}</strong> 没有正确解析到节点IP：<strong>{{$node_ip}}</strong>，可能无法正确安装程序。
+</div>
+
+<div class="card" style="display:flex; gap:16px; max-width:500px;">
+  <a href='?c=webapp&a=install&step=0&force=1&appid={{$appid}}&dir={{$dir}}&appname={{$appname}}&appver={{$appver}}&domain={{$domain}}' class="btn btn-secondary"><i class="fas fa-arrow-left"></i> 重新选择域名</a>
+  <a href='?c=webapp&a=install&step=1&force=1&appid={{$appid}}&dir={{$dir}}&appname={{$appname}}&appver={{$appver}}&domain={{$domain}}' class="btn btn-warning"><i class="fas fa-forward"></i> 继续安装</a>
+</div>

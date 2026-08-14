@@ -1,0 +1,137 @@
+<script type='text/javascript'>
+jQuery(document).ready(function() {
+  jQuery(".wid_left").mouseover(function() { jQuery(this).addClass('onMouseOver'); });
+  jQuery(".wid_left").mouseout(function() { jQuery(this).removeClass('onMouseOver'); });
+});
+</script>
+<script type='text/javascript'>
+var msg = '{{$msg}}';
+function changePassword() {}
+function rebootProcess() {
+  showConfirm("确定要重启吗？这将对你现在运行中的网站中断请求！", function() {
+    $.get("?c=index&a=rebootProcess", function(data) { showAlert(data); });
+  });
+}
+jQuery(document).ready(function() {
+  jQuery(".item").mouseover(function() { jQuery(this).addClass('onMouseOver'); });
+  jQuery(".item").mouseout(function() { jQuery(this).removeClass('onMouseOver'); });
+  if (msg != '') {
+    var dlog = Dialog({title:'提示', top:'53%'});
+    dlog.content(msg);
+    dlog.time(3);
+  }
+});
+function toggleSidebar() {
+  document.querySelector('.sidebar').classList.toggle('collapsed');
+}
+</script>
+
+<!-- Navbar -->
+<header class="navbar">
+  <div class="navbar-brand">
+    <span class="brand-icon"><i class="fas fa-cloud"></i></span>
+    <span>云控制台</span>
+    <span class="brand-badge">v2.0</span>
+  </div>
+  <div class="navbar-spacer"></div>
+  <div class="navbar-actions">
+    <button class="nav-btn hide-mobile" onclick="toggleSidebar()" aria-label="菜单"><i class="fas fa-bars"></i></button>
+    <button class="nav-btn hide-mobile" onclick="toggleTheme()" aria-label="暗黑模式"><i id="themeToggleIcon" class="fas fa-moon"></i></button>
+    <span class="avatar" title="{{$vhost}}">U</span>
+  </div>
+</header>
+
+<!-- Main -->
+<div class="main">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="nav-section">
+      <a class="nav-item" href="?c=index&a=main"><i class="fas fa-chart-pie"></i><span>面板首页</span></a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-title">网站管理</div>
+      <a class="nav-item" href="?c=domain&a=show"><i class="fas fa-server"></i><span>域名管理</span></a>
+      {{if $user.cdn==1}}
+      <a class="nav-item" href="?c=anticc&a=anticcFrom"><i class="fas fa-shield-alt"></i><span>防CC攻击</span></a>
+      {{/if}}
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-title">基本功能</div>
+      <a class="nav-item" href="?c=session&a=changePasswordForm"><i class="fas fa-lock"></i><span>修改密码</span></a>
+      <a class="nav-item" href="?c=speed&a=speedFrom"><i class="fas fa-tachometer-alt"></i><span>带宽限制</span></a>
+      <a class="nav-item" href="?c=cache&a=cacheFrom"><i class="fas fa-database"></i><span>缓存设置</span></a>
+      <a class="nav-item" href="?c=cacheclean&a=cachecleanFrom"><i class="fas fa-eraser"></i><span>清除缓存</span></a>
+      {{if $user.cdn==0}}
+      <a class="nav-item" href="?c=info&a=showErrorPage"><i class="fas fa-exclamation-triangle"></i><span>自定义错误页</span></a>
+      <a class="nav-item" href="?c=response&a=gzipFrom"><i class="fas fa-compress-alt"></i><span>GZIP压缩</span></a>
+      <a class="nav-item" href='?c=mime&a=mimeFrom'><i class="fas fa-file-code"></i><span>MIME设置</span></a>
+      <a class="nav-item" href='?c=indexfile&a=indexfileFrom'><i class="fas fa-home"></i><span>默认首页文件</span></a>
+      <a class="nav-item" href='?c=rewrite&a=rewriteFrom'><i class="fas fa-exchange-alt"></i><span>域名跳转</span></a>
+      <a class="nav-item" href="javascript:rebootProcess();"><i class="fas fa-redo-alt"></i><span>重启进程</span></a>
+      {{/if}}
+    </div>
+
+    {{if $user.cdn==0}}
+    <div class="nav-section">
+      <div class="nav-section-title">FTP/文件</div>
+      {{if $webftp_url}}
+      <a class="nav-item" href="{{$webftp_url}}"><i class="fas fa-folder-open"></i><span>在线文件管理</span></a>
+      {{/if}}
+      <a class="nav-item" href="?c=shell&a=index"><i class="fas fa-hdd"></i><span>数据备份</span></a>
+      {{if $user.ftp>0}}
+      <a class="nav-item" href="?c=index&a=ftpForm"><i class="fas fa-upload"></i><span>FTP设置</span></a>
+      {{/if}}
+      {{if $ssl}}
+      <a class="nav-item" href="?c=index&a=sslForm"><i class="fas fa-shield-alt"></i><span>SSL证书</span></a>
+      {{/if}}
+      {{if $user.ssi}}
+      <a class="nav-item" href="?c=ssi&a=show"><i class="fas fa-cogs"></i><span>SSI设置</span></a>
+      {{/if}}
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-title">数据库</div>
+      <a class="nav-item" href="http://{{$smarty.server.SERVER_NAME}}:3313/mysql/?pma_username={{$user.db_name}}"><i class="fas fa-database"></i><span>phpMyAdmin</span></a>
+    </div>
+    {{/if}}
+
+    <div class="nav-section">
+      <div class="nav-section-title">安全设置</div>
+      <a class="nav-item" href="?c=banip&a=addTableFrom"><i class="fas fa-ban"></i><span>IP黑名单</span></a>
+      <a class="nav-item" href="?c=protection&a=addProtectionTableFrom"><i class="fas fa-link"></i><span>防盗链</span></a>
+      <a class="nav-item" href="?c=antisql&a=antisqlFrom"><i class="fas fa-shield-virus"></i><span>防SQL注入</span></a>
+      <a class="nav-item" href="?c=antiupload&a=antiuploadFrom"><i class="fas fa-skull-crossbones"></i><span>防木马上传</span></a>
+      {{if $user.cdn==0}}
+      <a class="nav-item" href="?c=anticc&a=anticcFrom"><i class="fas fa-shield-alt"></i><span>防CC攻击</span></a>
+      {{/if}}
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-title">高级管理</div>
+      <a class="nav-item" href="?c=flow&a=viewFlow&t=day"><i class="fas fa-chart-line"></i><span>流量图</span></a>
+      <a class="nav-item" href="?c=connection&a=connectionFrom"><i class="fas fa-network-wired"></i><span>连接信息</span></a>
+      {{if $user.cdn==0}}
+      <a class="nav-item" href="?c=capability&a=capabilityFrom"><i class="fas fa-microchip"></i><span>性能分析</span></a>
+      {{if $user.cron>0}}
+      <a class="nav-item" href="?c=cron&a=index"><i class="far fa-clock"></i><span>计划任务</span></a>
+      {{/if}}
+      <a class="nav-item" href="?c=httpauth&a=index"><i class="fas fa-user-lock"></i><span>HTTP认证</span></a>
+      {{/if}}
+    </div>
+
+    <div class="nav-divider"></div>
+
+    <div class="nav-section">
+      <a class="nav-item" href="?c=session&a=logout" style="color:var(--red);"><i class="fas fa-sign-out-alt" style="color:var(--red);"></i><span>退出登录</span></a>
+    </div>
+  </aside>
+  <main class="content">
+<style>
+.sidebar.collapsed { width: 56px; min-width: 56px; }
+.sidebar.collapsed .nav-section-title,
+.sidebar.collapsed .nav-item span { display: none; }
+.sidebar.collapsed .nav-item { justify-content: center; padding: 10px; }
+.sidebar.collapsed .nav-item i { font-size: 18px; width: auto; }
+</style>

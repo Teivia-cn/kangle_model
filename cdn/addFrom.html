@@ -1,0 +1,46 @@
+{{include file='common/head.html'}}
+
+<div class="page-header">
+  <h1>CDN IP管理</h1>
+  <p>管理CDN节点IP白名单</p>
+</div>
+
+<div class="card" style="margin-bottom:24px;">
+  <div class="card-label" style="margin-bottom:12px;"><i class="fas fa-list" style="margin-right:6px;"></i> IP列表</div>
+  <div class="table-wrap">
+    <table class="card-table">
+      <thead><tr><th>操作</th><th>IP地址</th><th>过期时间</th></tr></thead>
+      {{foreach from=$ips item=row}}
+      <tr>
+        <td><a href="?c=banip&a=delBanip&id={{$row.id}}" style="color:var(--red);">删除</a></td>
+        <td>{{$row.ip}}</td>
+        <td>{{if $row.expire==0}}永久{{else}}{{ceil(($row.expire-time())/60)}}分钟{{/if}}</td>
+      </tr>
+      {{/foreach}}
+    </table>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:24px;">
+  <div class="card-label" style="margin-bottom:16px;"><i class="fas fa-ban" style="margin-right:6px;"></i> IP禁止功能</div>
+  <form action='?c=banip&a=addBanip' method='post'>
+    <div class="form-group">
+      <label class="form-label">IP地址</label>
+      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+        <input name='ip' id='ip' class="form-input" placeholder="如: 192.168.0.1" style="max-width:250px;">
+        <span style="font-size:13px;color:var(--gray-400);">禁止时间(0表示永久):</span>
+        <input name='life_time' value='0' class="form-input" style="max-width:80px;">
+        <span style="font-size:13px;color:var(--gray-400);">分钟</span>
+        <input type='submit' value='禁止访问' class="btn btn-primary">
+      </div>
+    </div>
+  </form>
+  <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--gray-200);">
+    {{if $at==0}}
+      <a href="?c=banip&a=switchIp&status=1" class="btn btn-danger btn-sm"><i class="fas fa-play"></i> 开启IP禁止功能</a>
+    {{else}}
+      <a href="?c=banip&a=switchIp&status=2" class="btn btn-success btn-sm"><i class="fas fa-stop"></i> 关闭IP禁止功能</a>
+    {{/if}}
+  </div>
+</div>
+

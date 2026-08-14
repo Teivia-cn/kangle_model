@@ -1,0 +1,64 @@
+<script src='{{$STATIC}}js/speed.js'></script>
+<div class='pro_msg' style="display:none" id='msg'></div>
+
+<div class="page-header">
+  <h1>带宽限制</h1>
+  <p>管理带宽限速规则</p>
+</div>
+
+<div class="card" style="margin-bottom:24px;">
+  <span class="card-label" style="margin-bottom:12px;"><i class="fas fa-list" style="margin-right:6px;"></i> 限速规则列表</span>
+  <div class="table-wrap">
+    <table class="card-table">
+      <thead><tr><th>操作</th><th>限制模式</th><th>限制带宽</th><th>目录</th></tr></thead>
+      <tbody>
+        {{foreach from=$sp item=row}}
+        <tr>
+          <td><a href="javascript:speed_del({{$row.id}})" style="color:var(--red);">删除</a></td>
+          <td>{{if $row.mode=='s'}}每个请求限制{{elseif $row.mode=='i'}}每IP限制{{else}}分组限制{{/if}}</td>
+          <td>{{$row.limit/1024}} KB/秒</td>
+          <td>{{$row.path}}</td>
+        </tr>
+        {{/foreach}}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <span class="card-label" style="margin-bottom:16px;"><i class="fas fa-plus-circle" style="margin-right:6px;"></i> 功能参数设置</span>
+  <form action='?c=speed&a=speedAdd' method='post' name='from'>
+    <div class="form-group">
+      <div style="display:flex; align-items:center; gap:16px;">
+        <span class="form-label" style="margin-bottom:0;">功能开关</span>
+        {{if $at==0}}
+          <a onclick="javascript:speed_checkon(1)" href="javascript:void(0);" class="btn btn-danger btn-sm"><i class="fas fa-times"></i> 当前状态：关闭</a>
+        {{else}}
+          <a onclick="javascript:speed_checkon(2)" href="javascript:void(0);" class="btn btn-success btn-sm"><i class="fas fa-check"></i> 当前状态：开启</a>
+        {{/if}}
+        <span class="help-text">* 点击状态按钮可开启或关闭当前功能</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">限制类别</label>
+      <select name='mode' id='mode' onchange='piao_msg(this.value);' style="max-width:300px;">
+        <option value="speed_limit">每个请求限制</option>
+        <option value="ip_speed_limit">每IP限制</option>
+        <option value='gspeed_limit'>分组限制</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">带宽（KB/秒）</label>
+      <input name="limit" id='limit' class="form-input" style="max-width:200px;">
+      <div class="help-text">* 例：200，单位：KB/秒。只填数字即可</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">目录</label>
+      <input name='path' placeholder="" onfocus='check_onfocus_value(this.id)' onblur='check_onblur_value(this.id)' id='path' class="form-input" style="max-width:400px;">
+      <div class="help-text">* 可以为空不填</div>
+    </div>
+    <input type='button' value='增加规则' onclick='speed_add();' class="btn btn-primary">
+  </form>
+</div>
+<div id='script'></div>
+<script>from.limit.focus(); document.from.path.style.color="#999999";</script>
