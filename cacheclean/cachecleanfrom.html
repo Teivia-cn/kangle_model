@@ -1,0 +1,35 @@
+<script>
+function cache_clean() {
+  var url = $("#url").val();
+  if (url == "") { return showAlert('值不能为空'); }
+  var url_arr = url.split("\n");
+  var clean_url = "";
+  for (i = 0; i < url_arr.length; i++) {
+    if (url_arr[i].substr(0,7) != 'http://' && url_arr[i].substr(0,8) != 'https://') { return showAlert("输入错误，请检查每个url前面必需有http://"); }
+    if (url_arr[i].substr(-1) == '*') { url_arr[i] = '3' + url_arr[i].substr(0, url_arr[i].length - 1); }
+    clean_url += url_arr[i] + ', ';
+  }
+  $.ajax({
+    type: "POST", url: '?c=cacheclean&a=cacheclean',
+    data: "url=" + clean_url,
+    success: function(msg) { showAlert(msg); }
+  });
+}
+</script>
+
+<div class="page-header">
+  <h1>清理缓存</h1>
+  <p>手动清理指定URL的缓存</p>
+</div>
+
+<div class="card">
+  <span class="card-label" style="margin-bottom:16px;"><i class="fas fa-eraser" style="margin-right:6px;"></i> 清理缓存</span>
+  <form action='javascript:cache_clean();' method='post'>
+    <div class="form-group">
+      <label class="form-label">URL列表</label>
+      <textarea name="url" id='url' rows="6" placeholder="http://www.example.com/"></textarea>
+      <div class="help-text">每行一个url，例：http://www.baidu.com/ 或 http://www.baidu.com/web/</div>
+    </div>
+    <input type='button' value='提交清理' onclick='cache_clean();' class="btn btn-primary">
+  </form>
+</div>

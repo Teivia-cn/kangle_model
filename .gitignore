@@ -1,0 +1,22 @@
+# Local IDE and assistant settings
+.vs/
+.vscode/
+.idea/
+.claude/
+*.suo
+*.user
+*.sqlite
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Generated and temporary files
+coverage/
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej

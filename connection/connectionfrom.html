@@ -1,0 +1,25 @@
+<div class="page-header">
+  <h1>连接信息</h1>
+  <p>查看当前服务器连接状态</p>
+</div>
+
+<div class="grid">
+  <div class="card col-span-12" style="background:rgba(255,255,255,0.72);backdrop-filter:blur(18px);box-shadow:0 12px 30px rgba(15,23,42,0.06);">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <span class="card-label"><i class="fas fa-network-wired" style="margin-right:6px;"></i> 当前连接信息</span>
+      <span class="badge badge-blue"><span class="badge-dot green"></span> Live</span>
+    </div>
+    <div id='rq' class='connect' style="font-size:14px;color:var(--text-soft);line-height:1.8;background:var(--panel-bg-soft);border:1px solid var(--border-color);border-radius:16px;padding:18px 20px;min-height:140px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.8);"></div>
+  </div>
+</div>
+
+<script src='{{$STATIC}}js/connection.js'></script>
+<script>
+{{$con}};
+sortrq(2);
+window.addEventListener('themechange', function(){
+  var rq = document.getElementById('rq');
+  if (!rq) return;
+  rq.style.color = getComputedStyle(document.documentElement).getPropertyValue('--text-soft');
+});
+</script>

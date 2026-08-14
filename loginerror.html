@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>控制面板 - 登录失败</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  background: #f5f5f7;
+  display: flex; align-items: center; justify-content: center;
+  height: 100vh; color: #1d1d1f;
+}
+.msg-box {
+  background: #fff; border-radius: 18px; padding: 32px 40px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+  text-align: center; max-width: 400px;
+}
+.msg-box i { font-size: 48px; color: #ff3b30; margin-bottom: 16px; }
+.msg-box p { font-size: 16px; color: #6e6e73; line-height: 1.6; margin-bottom: 20px; }
+.msg-box a { display:inline-block; padding: 10px 24px; background: #007aff; color:#fff; border-radius:12px; text-decoration:none; font-size:14px; font-weight:500; }
+</style>
+</head>
+<body>
+<div class="msg-box">
+  <i class="fas fa-exclamation-circle"></i>
+  <p>登录信息输入错误，请重新登录！</p>
+  <a href="javascript:history.go(-1);">返回重新登录</a>
+</div>
+</body>
+</html>

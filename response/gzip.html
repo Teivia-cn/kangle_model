@@ -1,0 +1,31 @@
+<div class="page-header">
+  <h1>Gzip压缩</h1>
+  <p>将服务器数据压缩后发送给浏览者，提高网页打开速度</p>
+</div>
+
+<div class="card">
+  <span class="card-label" style="margin-bottom:16px;"><i class="fas fa-compress-alt" style="margin-right:6px;"></i> 功能参数设置</span>
+  <form action='javascript:submit();' method='post'>
+    <div class="form-group">
+      <label class="form-label">匹配Content-Type</label>
+      <input name='gzip' id='gzip' value='text/ht*' class="form-input" style="max-width:400px;">
+      <div class="help-text">* 支持正则表达式，如果不熟悉设置，默认即可！</div>
+    </div>
+    <div style="display:flex; gap:12px;">
+      <input type='submit' value='开启Gzip压缩' class="btn btn-primary">
+      <input type="button" onclick="javascript:del();" value="清除设置" class="btn btn-secondary">
+    </div>
+  </form>
+</div>
+
+<script type="text/javascript">
+function submit() {
+  var gzip = $("#gzip").val();
+  $.get("?c=response&a=addGzip&gzip=" + gzip, function(data) { showAlert(data); });
+}
+function del() {
+  showConfirm("确认删除该项设置？", function() {
+    $.get("?c=response&a=delGzip", function(data) { showAlert(data); });
+  });
+}
+</script>

@@ -1,0 +1,59 @@
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, monospace;
+  background: #1d1d1f; color: #e8eaed; padding: 20px; font-size: 14px; line-height: 1.6;
+}
+#shell { max-width: 900px; margin: 0 auto; }
+#out { white-space: pre-wrap; word-break: break-all; }
+#status { margin-top: 12px; padding: 8px 12px; background: rgba(255,255,255,0.06); border-radius: 8px; font-size: 13px; color: #86868b; display: flex; align-items: center; gap: 8px; }
+</style>
+<script src='/style/jquery.js'></script>
+<script>
+var session='{{$session}}';
+function ReplaceAll(strOrg,strFind,strReplace) {
+  var index = 0;
+  while(strOrg.indexOf(strFind,index) != -1) {
+    strOrg = strOrg.replace(strFind,strReplace);
+    index = strOrg.indexOf(strFind,index);
+  }
+  return strOrg;
+}
+function check_result(result) {
+  var out = result['out'];
+  out = ReplaceAll(out," ","&nbsp;");
+  out = ReplaceAll(out,"\n","</br>");
+  $('#out').append(out);
+  whm_result(result['code']);
+}
+function whm_query() { $.getJSON('?c=shell&a=query&session=' + session, check_result); }
+function whm_result(code) {
+  $('#status').empty();
+  if (code==201) {
+    $('#status').append("<span class=\"badge-dot green\" style=\"width:8px;height:8px;border-radius:50%;display:inline-block;background:#34c759;\"></span> 执行中...");
+    setTimeout(whm_query,2000);
+  } else if(code==200) {
+    $('#status').append("<i class=\"fas fa-check-circle\" style=\"color:#34c759;\"></i> 完成");
+  } else {
+    $('#status').append("执行错误: "+code);
+  }
+}
+$(document).ready(function(){
+  var code={{$code}};
+  whm_result(code);
+});
+</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+<div id='shell'>
+  <div id='out'>{{$out}}</div>
+  <div id='status'></div>
+  <div id='toolbox'></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<script src='{{$STATIC}}js/mime.js'></script>
+
+<div class="page-header">
+  <h1>MIME设置</h1>
+  <p>管理文件扩展名与MIME类型映射</p>
+</div>
+
+<div class="card" style="margin-bottom:24px;">
+  <span class="card-label" style="margin-bottom:12px;"><i class="fas fa-list" style="margin-right:6px;"></i> MIME类型列表</span>
+  <div class="table-wrap">
+    <table class="card-table">
+      <thead><tr><th>操作</th><th>文件扩展名</th><th>MIME类型</th><th>缓存时间</th><th>压缩</th></tr></thead>
+      <tbody>
+        {{foreach from=$mime item=row}}
+        <tr>
+          <td><a href="javascript:del_mime('{{$row.file_ext}}')" style="color:var(--red);">删除</a></td>
+          <td>{{$row.file_ext}}</td>
+          <td>{{$row.mime_type}}</td>
+          <td>{{$row.cache_time}} 秒</td>
+          <td>{{if $row.gzip==1}}<span class="tag tag-green">是</span>{{else}}<span class="tag">否</span>{{/if}}</td>
+        </tr>
+        {{/foreach}}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <span class="card-label" style="margin-bottom:16px;"><i class="fas fa-plus-circle" style="margin-right:6px;"></i> 功能参数设置</span>
+  <form action='?c=mime&a=mimeAdd' method='post'>
+    <div class="form-group">
+      <label class="form-label">文件扩展名</label>
+      <input name='file_ext' class="form-input" style="max-width:200px;">
+      <div class="help-text">* 例：php</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">MIME类型</label>
+      <input name='mime_type' id='mime_type' class="form-input" style="max-width:400px;">
+    </div>
+    <div class="form-group">
+      <label class="form-label">缓存时间（秒）</label>
+      <input name='cache_time' value='3600' id='cache_time' class="form-input" style="max-width:200px;">
+    </div>
+    <div class="form-group">
+      <label class="checkbox-wrap"><input type='checkbox' name='gzip' value='1' id='gzip'> 开启压缩</label>
+    </div>
+    <input type='button' value='增加' onclick='mime_add();' class="btn btn-primary">
+  </form>
+</div>

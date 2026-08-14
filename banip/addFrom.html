@@ -1,0 +1,52 @@
+<script language='javascript' src='{{$STATIC}}js/banip.js'></script>
+
+<div class="page-header">
+  <h1>IP黑名单</h1>
+  <p>管理禁止访问的IP地址</p>
+</div>
+
+<div class="card" style="margin-bottom:24px;">
+  <span class="card-label" style="margin-bottom:12px;"><i class="fas fa-list" style="margin-right:6px;"></i> 黑名单列表</span>
+  <div class="table-wrap">
+    <table class="card-table">
+      <thead><tr><th>操作</th><th>禁止IP</th><th>禁止时间</th></tr></thead>
+      <tbody>
+        {{foreach from=$ips item=row}}
+        <tr>
+          <td><a href="javascript:banip_del({{$row.id}})" style="color:var(--red);">删除</a></td>
+          <td>{{$row.ip}}</td>
+          <td>{{if $row.expire==0}}永久{{else}}{{ceil(($row.expire-time())/60)}}分钟{{/if}}</td>
+        </tr>
+        {{/foreach}}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <span class="card-label" style="margin-bottom:16px;"><i class="fas fa-plus-circle" style="margin-right:6px;"></i> 功能参数设置</span>
+  <form action='?c=banip&a=addBanip' method='post'>
+    <div class="form-group">
+      <div style="display:flex; align-items:center; gap:16px;">
+        <span class="form-label" style="margin-bottom:0;">功能开关</span>
+        {{if $at==0}}
+          <a onclick="javascript:banip_checkon(1)" href="javascript:void(0);" class="btn btn-danger btn-sm"><i class="fas fa-times"></i> 当前状态：关闭</a>
+        {{else}}
+          <a onclick="javascript:banip_checkon(2)" href="javascript:void(0);" class="btn btn-success btn-sm"><i class="fas fa-check"></i> 当前状态：开启</a>
+        {{/if}}
+        <span class="help-text">* 点击状态按钮可开启或关闭当前功能</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">禁止IP/IP段</label>
+      <input name='ip' id='ip' class="form-input" style="max-width:300px;">
+      <div class="help-text">* 禁止单个IP：192.168.0.1&nbsp;&nbsp;&nbsp;禁止IP段：192.168.0.1/24</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">禁止时间（分钟）</label>
+      <input name='life_time' id='life_time' value='0' class="form-input" style="max-width:200px;">
+      <div class="help-text">* 0为永久禁止</div>
+    </div>
+    <input type='button' onclick='banip_add();' value='增加' class="btn btn-primary">
+  </form>
+</div>

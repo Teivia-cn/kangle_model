@@ -1,0 +1,35 @@
+{{if $msg}}
+<div class="alert alert-warning" style="margin-bottom:16px;"><i class="fas fa-info-circle"></i> {{$msg}}</div>
+{{/if}}
+
+<div class="page-header">
+  <h1>模板环境变量</h1>
+</div>
+
+<div class="card">
+  <span class="card-label" style="margin-bottom:16px;"><i class="fas fa-cogs" style="margin-right:6px;"></i> 环境变量设置</span>
+  <table class="card-table">
+    {{foreach item=e from=$env}}
+    <form action='?c=tplenv&a=setEnv' method='post'>
+    <tr>
+      <td style="width:160px; font-weight:500; color:var(--gray-600);">{{$lang[$e.name]}}</td>
+      <td>
+        <input type='hidden' name='name' value='{{$e.name}}'/>
+        {{if $e.value.0=='TEXT'}}
+        <input type='text' class="form-input" name='{{$e.name}}' value='{{if !$e.password}}{{$val[$e.name]}}{{/if}}' style="max-width:300px;">
+        {{else if $e.value.0=='RADIO'}}
+        <div class="radio-group" style="display:inline-flex;">
+          {{foreach item=v from=$e.value.1}}
+          <label class="radio-wrap"><input type='radio' name='{{$e.name}}' {{if $val[$e.name]==$v.1}}checked{{/if}} value='{{$v.1}}'> {{$lang[$v.0]}}</label>
+          {{/foreach}}
+        </div>
+        {{else if $e.value.0=='CHECKBOX'}}
+        CHECKBOX
+        {{/if}}
+      </td>
+      <td style="width:80px; text-align:right;"><input type='submit' value='设置' class="btn btn-sm btn-primary"></td>
+    </tr>
+    </form>
+    {{/foreach}}
+  </table>
+</div>

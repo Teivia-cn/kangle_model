@@ -1,0 +1,63 @@
+<script>
+function ssi_del(name) {
+  showConfirm("确认删除吗？", function() {
+    window.location = "?c=ssi&a=del&name=" + name;
+  });
+}
+</script>
+
+<h2 style="font-size:22px;font-weight:700;margin-bottom:8px;color:#1d1d1f;">SSI设置</h2>
+<p style="font-size:14px;color:#86868b;margin-bottom:20px;">服务器端包含（SSI）映射配置</p>
+
+<div style="background:#fff;border-radius:12px;padding:20px 22px;box-shadow:0 1px 3px rgba(0,0,0,0.04);border:1px solid rgba(0,0,0,0.02);margin-bottom:20px;">
+  <div style="font-size:12px;font-weight:500;color:#86868b;text-transform:uppercase;letter-spacing:0.3px;margin-bottom:12px;"><i class="fas fa-list" style="margin-right:6px;"></i> 当前映射列表</div>
+  <div style="overflow-x:auto;">
+    <table style="width:100%;border-collapse:collapse;font-size:14px;">
+      <thead>
+        <tr>
+          <th style="text-align:left;padding:10px 12px;font-size:12px;font-weight:600;color:#86868b;text-transform:uppercase;letter-spacing:0.3px;border-bottom:1px solid #e8eaed;">操作</th>
+          <th style="text-align:left;padding:10px 12px;font-size:12px;font-weight:600;color:#86868b;text-transform:uppercase;letter-spacing:0.3px;border-bottom:1px solid #e8eaed;">顺序</th>
+          <th style="text-align:left;padding:10px 12px;font-size:12px;font-weight:600;color:#86868b;text-transform:uppercase;letter-spacing:0.3px;border-bottom:1px solid #e8eaed;">映射</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{foreach from=$path_map item=row}}
+        <tr>
+          <td style="padding:10px 12px;border-bottom:1px solid #e8eaed;color:#6e6e73;"><a href="javascript:ssi_del('0,{{$row.name}}')" style="color:#ff3b30;">删除</a></td>
+          <td style="padding:10px 12px;border-bottom:1px solid #e8eaed;color:#6e6e73;">{{$row.id}}</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #e8eaed;color:#6e6e73;">路径：{{$row.rawname}}</td>
+        </tr>
+        {{/foreach}}
+        {{foreach from=$file_map item=row}}
+        <tr>
+          <td style="padding:10px 12px;border-bottom:1px solid #e8eaed;color:#6e6e73;"><a href="javascript:ssi_del('1,{{$row.name}}')" style="color:#ff3b30;">删除</a></td>
+          <td style="padding:10px 12px;border-bottom:1px solid #e8eaed;color:#6e6e73;">{{$row.id}}</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #e8eaed;color:#6e6e73;">扩展名：{{$row.rawname}}</td>
+        </tr>
+        {{/foreach}}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div style="background:#fff;border-radius:12px;padding:20px 22px;box-shadow:0 1px 3px rgba(0,0,0,0.04);border:1px solid rgba(0,0,0,0.02);">
+  <div style="font-size:12px;font-weight:500;color:#86868b;text-transform:uppercase;letter-spacing:0.3px;margin-bottom:16px;"><i class="fas fa-plus-circle" style="margin-right:6px;"></i> SSI映射设置</div>
+  <form action="?c=ssi&a=add" method="post">
+    <div style="margin-bottom:12px;">
+      <label style="display:block;font-size:13px;font-weight:600;color:#6e6e73;margin-bottom:6px;">类型</label>
+      <select name='file_ext' style="width:100%;max-width:300px;padding:8px 12px;font-size:14px;color:#1d1d1f;background:rgba(248,250,252,0.95);border:1px solid #e8eaed;border-radius:8px;outline:none;">
+        <option value='1'>文件扩展名</option>
+        <option value='0'>路径</option>
+      </select>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label style="display:block;font-size:13px;font-weight:600;color:#6e6e73;margin-bottom:6px;">值</label>
+      <input type='text' name='value' style="width:100%;max-width:400px;padding:8px 12px;font-size:14px;color:#1d1d1f;background:rgba(248,250,252,0.95);border:1px solid #e8eaed;border-radius:8px;outline:none;">
+    </div>
+    <div style="margin-bottom:12px;">
+      <label style="display:block;font-size:13px;font-weight:600;color:#6e6e73;margin-bottom:6px;">先后顺序</label>
+      <input type='text' name='id' value='100' size="6" style="width:100%;max-width:200px;padding:8px 12px;font-size:14px;color:#1d1d1f;background:rgba(248,250,252,0.95);border:1px solid #e8eaed;border-radius:8px;outline:none;">
+    </div>
+    <input type="submit" value="确定" style="display:inline-flex;align-items:center;gap:6px;padding:8px 18px;font-size:14px;font-weight:500;background:#007aff;color:#fff;border:none;border-radius:8px;cursor:pointer;">
+  </form>
+</div>

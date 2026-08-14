@@ -1,0 +1,66 @@
+<script>
+function changePassword(httpuser) {
+  $("#changePasswordTitle2").html("修改 " + httpuser + " 的密码");
+  $("#httpuser").val(httpuser);
+  document.getElementById('changePasswordModal').style.display = 'flex';
+  $("#passwd").focus();
+}
+function hide_div(id) { $("#" + id).hide(); }
+</script>
+
+<div class="page-header">
+  <h1>HTTP认证 <a href='?c=httpauth&a=sync' class="btn btn-sm btn-warning" style="vertical-align:middle;"><i class="fas fa-sync"></i> 重建</a></h1>
+  <p>管理HTTP访问认证用户</p>
+</div>
+
+<div class="card" style="margin-bottom:24px;">
+  <span class="card-label" style="margin-bottom:12px;"><i class="fas fa-users" style="margin-right:6px;"></i> 用户列表</span>
+  <div class="table-wrap">
+    <table class="card-table">
+      <thead><tr><th>操作</th><th>用户名</th></tr></thead>
+      <tbody>
+        {{foreach from=$httpusers item=httpuser}}
+        <tr>
+          <td>
+            [<a href='?c=httpauth&a=del&httpuser={{$httpuser.user}}' style="color:var(--red);">删除</a>]
+            [<a href="javascript:void(0)" onclick=changePassword("{{$httpuser.user}}")>修改密码</a>]
+          </td>
+          <td>{{$httpuser.user}}</td>
+        </tr>
+        {{/foreach}}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <span class="card-label" style="margin-bottom:16px;"><i class="fas fa-user-plus" style="margin-right:6px;"></i> 增加用户</span>
+  <form action='?c=httpauth&a=add' method='post'>
+    <div class="form-group">
+      <label class="form-label">用户名</label>
+      <input name='httpuser' class="form-input" style="max-width:300px;">
+    </div>
+    <div class="form-group">
+      <label class="form-label">密码</label>
+      <input name='passwd' class="form-input" style="max-width:300px;">
+    </div>
+    <input type='submit' value='增加用户' class="btn btn-primary">
+  </form>
+</div>
+
+<div id="changePasswordModal" class="modal-overlay" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal-box">
+    <div class="modal-title"><span id='changePasswordTitle2'></span></div>
+    <form action='?c=httpauth&a=changePassword' method='POST'>
+      <input name='httpuser' type=hidden value='' id='httpuser'>
+      <div class="form-group">
+        <label class="form-label">新密码</label>
+        <input name='passwd' id='passwd' class="form-input">
+      </div>
+      <div class="modal-actions">
+        <input type='submit' class="btn btn-primary" value='修改'>
+        <button type="button" class="btn btn-secondary" onclick="document.getElementById('changePasswordModal').style.display='none'">取消</button>
+      </div>
+    </form>
+  </div>
+</div>

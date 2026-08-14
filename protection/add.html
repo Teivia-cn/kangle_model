@@ -1,0 +1,59 @@
+<script src='{{$STATIC}}js/protection.js'></script>
+
+<div class="page-header">
+  <h1>防盗链设置</h1>
+  <p>配置资源防盗链保护</p>
+</div>
+
+<div class="card" style="margin-bottom:24px;">
+  <span class="card-label" style="margin-bottom:12px;"><i class="fas fa-list" style="margin-right:6px;"></i> 目录规则列表</span>
+  <div class="table-wrap">
+    <table class="card-table">
+      <thead><tr><th>操作</th><th>目录规则</th></tr></thead>
+      <tbody>
+        {{foreach from=$paths item=row}}
+        <tr>
+          <td>[<a href='javascript:protection_del({{$row.id}})' style="color:var(--red);">删除</a>]</td>
+          <td>{{$row.path}}</td>
+        </tr>
+        {{/foreach}}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <span class="card-label" style="margin-bottom:16px;"><i class="fas fa-plus-circle" style="margin-right:6px;"></i> 功能参数设置</span>
+  <form action='?c=protection&a=addPath' method='post'>
+    <div class="form-group">
+      <div style="display:flex; align-items:center; gap:16px;">
+        <span class="form-label" style="margin-bottom:0;">功能开关</span>
+        {{if $name}}
+          <a onclick="javascript:protection_checkon(0)" href="javascript:void(0);" class="btn btn-success btn-sm"><i class="fas fa-check"></i> 当前状态：开启</a>
+        {{else}}
+          <a onclick="javascript:protection_checkon(1)" href="javascript:void(0);" class="btn btn-danger btn-sm"><i class="fas fa-times"></i> 当前状态：关闭</a>
+        {{/if}}
+        <span class="help-text">* 点击状态按钮可开启或关闭当前功能</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">保护路径（正则匹配）</label>
+      <input name='path' id='path' class="form-input" style="max-width:400px;">
+      <div class="help-text">* 例：^/download</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">合法来源URL</label>
+      <input name='referer' id='referer' class="form-input" style="max-width:400px;">
+      <div class="help-text">* 正则，不写表示相同主机</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">非法请求重定向</label>
+      <input name='redirect' id='redirect' class="form-input" style="max-width:400px;">
+      <div class="help-text">* 不写则默认拒绝处理</div>
+    </div>
+    <div style="display:flex; gap:12px;">
+      <input type='button' onclick='protection_add()' value='提交设置' class="btn btn-primary">
+      <a href='javascript:protection_empty()' class="btn btn-secondary">清空设置</a>
+    </div>
+  </form>
+</div>

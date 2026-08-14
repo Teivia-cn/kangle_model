@@ -1,0 +1,46 @@
+<script language='javascript' src='{{$STATIC}}js/antiupload.js'></script>
+
+<div class="page-header">
+  <h1>防木马上传</h1>
+  <p>配置禁止上传的文件类型</p>
+</div>
+
+<div class="card" style="margin-bottom:24px;">
+  <span class="card-label" style="margin-bottom:12px;"><i class="fas fa-list" style="margin-right:6px;"></i> 禁止文件列表</span>
+  <div class="table-wrap">
+    <table class="card-table">
+      <thead><tr><th>操作</th><th>禁止文件名</th></tr></thead>
+      <tbody>
+        {{foreach from=$filenames item=row}}
+        <tr>
+          <td><a href="javascript:antiupload_del({{$row.id}})" style="color:var(--red);">删除</a></td>
+          <td>{{$row.filename}}</td>
+        </tr>
+        {{/foreach}}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <span class="card-label" style="margin-bottom:16px;"><i class="fas fa-plus-circle" style="margin-right:6px;"></i> 功能参数设置</span>
+  <form action='?c=antiupload&a=antiuploadAdd' method='post'>
+    <div class="form-group">
+      <div style="display:flex; align-items:center; gap:16px;">
+        <span class="form-label" style="margin-bottom:0;">功能开关</span>
+        {{if $autiupload_start}}
+          <a onclick="javascript:antiupload_checkon(1)" href="javascript:void(0);" class="btn btn-success btn-sm"><i class="fas fa-check"></i> 当前状态：开启</a>
+        {{else}}
+          <a onclick="javascript:antiupload_checkon(0)" href="javascript:void(0);" class="btn btn-danger btn-sm"><i class="fas fa-times"></i> 当前状态：关闭</a>
+        {{/if}}
+        <span class="help-text">* 点击状态按钮可开启或关闭当前功能</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">禁止文件后缀名</label>
+      <input name='filename' value='php,asp' id='filename' class="form-input" style="max-width:400px;">
+      <div class="help-text">* 多个请用英文逗号分隔，例：php,asp,jsp</div>
+    </div>
+    <input type='button' onclick='antiupload_add();' value='提交' class="btn btn-primary">
+  </form>
+</div>

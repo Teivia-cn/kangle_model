@@ -1,0 +1,30 @@
+<div class="page-header">
+  <h1>添加删除程序</h1>
+  <p>管理已安装的Web应用程序</p>
+</div>
+
+<div class="card">
+  <span class="card-label" style="margin-bottom:12px;">
+    <i class="fas fa-th-large" style="margin-right:6px;"></i> 已安装程序
+    <a href='?c=webapp&a=browse' class="btn btn-sm btn-success" style="margin-left:12px;"><i class="fas fa-download"></i> 在线安装程序</a>
+  </span>
+  <div class="table-wrap">
+    <table class="card-table">
+      <thead><tr><th>操作</th><th>状态</th><th>程序</th><th>域名</th><th>目录</th><th>物理路径</th><th>安装时间</th></tr></thead>
+      {{foreach from=$list item=row}}
+      <tr>
+        <td>[<a href="javascript:confirmAndGo('确定删除{{$row.appname}} V{{$row.appver}}?','?c=webapp&a=uninstall&id={{$row.id}}')" style="color:var(--red);">删除</a>]</td>
+        <td>
+          {{if $row.status==0}}<a href='?c=webapp&a=install&step=1&appid={{$row.appid}}&appname={{$row.appname}}&appver={{$row.appver}}&id={{$row.id}}&domain={{$row.domain}}&dir={{$row.dir}}' style="color:var(--orange);">未完成，重新安装</a>{{else}}<span class="badge badge-green">成功</span>{{/if}}
+        </td>
+        <td>{{$row.appname}} V{{$row.appver}}</td>
+        <td>{{$row.domain}}</td>
+        <td>{{$row.dir}}</td>
+        <td>{{$row.phy_dir}}</td>
+        <td>{{$row.install_time}}</td>
+      </tr>
+      {{/foreach}}
+      <tfoot><tr><td colspan="7" style="font-size:13px; color:var(--gray-400);">共计 {{$sum}} 条记录</td></tr></tfoot>
+    </table>
+  </div>
+</div>

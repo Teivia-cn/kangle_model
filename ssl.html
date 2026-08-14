@@ -1,0 +1,47 @@
+<div class="page-header">
+  <h1>SSL证书设置</h1>
+  <p>配置SSL证书以实现HTTPS访问</p>
+</div>
+
+<div class="card" style="margin-bottom:24px;">
+  <div class="card-label" style="margin-bottom:16px;"><i class="fas fa-shield-alt" style="margin-right:6px;"></i> SSL证书设置</div>
+  <form action='?c=index&a=ssl' method='post'>
+    <div class="form-row">
+      <label class="form-label">ssl证书内容</label>
+      <div style="flex:1;max-width:760px;">
+        <textarea name='certificate' class="form-control" style="height:257px;font-family:var(--font-mono);font-size:13px;">{{$certificate}}</textarea>
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">ssl证书密钥内容</label>
+      <div style="flex:1;max-width:760px;">
+        <textarea name='certificate_key' class="form-control" style="height:257px;font-family:var(--font-mono);font-size:13px;">{{$certificate_key}}</textarea>
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label"></label>
+      <div>
+        <input type='submit' value='提交' class="btn btn-primary">
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-label" style="margin-bottom:16px;"><i class="fas fa-link" style="margin-right:6px;"></i> HTTPS跳转设置</div>
+  <div class="form-row">
+    <label class="form-label">HTTP跳转HTTPS</label>
+    <div style="display:flex;gap:12px;align-items:center;">
+      <a href="javascript:ssl_checkon(1)" class="btn btn-primary btn-sm"><i class="fas fa-times"></i> 当前状态：关闭</a>
+      <a href="javascript:ssl_checkon(2)" class="btn btn-success btn-sm"><i class="fas fa-check"></i> 当前状态：开启</a>
+    </div>
+  </div>
+</div>
+
+<script>
+function ssl_checkon(val)
+{
+  var data = 'status=' + val;
+  functoin_checkon('?c=index&a=sslRewrite',data);
+}
+</script>

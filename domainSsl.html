@@ -1,0 +1,50 @@
+<div class="page-header">
+  <h1>域名：{{$domain}} SSL证书设置</h1>
+</div>
+
+{{if $ssl==1}}
+<div class="alert alert-success"><i class="fas fa-check-circle"></i> SSL证书配置成功</div>
+{{else}}
+<div class="alert alert-warning"><i class="fas fa-exclamation-circle"></i> SSL证书配置未成功</div>
+{{/if}}
+
+<div class="card" style="margin-bottom:24px;">
+  <span class="card-label" style="margin-bottom:16px;"><i class="fas fa-certificate" style="margin-right:6px;"></i> SSL证书设置</span>
+  <form action='?c=index&a=domainSsl' method='post'>
+    <input type="hidden" name="domain" id="domain" value="{{$domain}}">
+    <div class="form-group">
+      <label class="form-label">SSL证书内容</label>
+      <textarea name='certificate' style="font-family:var(--font-mono); font-size:13px; height:200px;">{{$certificate}}</textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">SSL证书密钥内容</label>
+      <textarea name='certificate_key' style="font-family:var(--font-mono); font-size:13px; height:200px;">{{$certificate_key}}</textarea>
+    </div>
+    <div class="form-group">
+      <input type='submit' value='提交' class="btn btn-primary">
+    </div>
+    {{if $ssl==1 or $ssl_rewrite==1}}
+    <div class="form-group">
+      <div style="display:flex; align-items:center; gap:16px; padding-top:12px; border-top:1px solid var(--gray-200);">
+        <span class="form-label" style="margin-bottom:0;">HTTP跳转HTTPS</span>
+        <a href="javascript:ssl_checkon(1)" class="btn btn-danger btn-sm"><i class="fas fa-times"></i> 当前状态：关闭</a>
+        <a href="javascript:ssl_checkon(2)" class="btn btn-success btn-sm"><i class="fas fa-check"></i> 当前状态：开启</a>
+      </div>
+    </div>
+    {{/if}}
+    {{if $ssl==1 or $http2==1}}
+    <div class="form-group">
+      <div style="display:flex; align-items:center; gap:16px; padding-top:8px;">
+        <span class="form-label" style="margin-bottom:0;">HTTP2</span>
+        <a href="javascript:http2_checkon(1)" class="btn btn-danger btn-sm"><i class="fas fa-times"></i> 当前状态：关闭</a>
+        <a href="javascript:http2_checkon(0)" class="btn btn-success btn-sm"><i class="fas fa-check"></i> 当前状态：开启</a>
+      </div>
+    </div>
+    {{/if}}
+  </form>
+</div>
+
+<script>
+function ssl_checkon(val) { functoin_checkon('?c=index&a=domainSslRewrite', 'status=' + val + '&domain=' + $("#domain").val()); }
+function http2_checkon(val) { functoin_checkon('?c=index&a=http2', 'status=' + val); }
+</script>

@@ -1,0 +1,76 @@
+<script src='{{$STATIC}}js/domain.js?v=3'></script>
+
+<div class="page-header">
+  <h1>域名管理</h1>
+  <p>管理域名绑定与SSL证书</p>
+</div>
+
+<div class="card" style="margin-bottom:24px;">
+  <span class="card-label" style="margin-bottom:12px;"><i class="fas fa-server" style="margin-right:6px;"></i> 域名列表</span>
+  <div class="table-wrap">
+    <table class="card-table">
+      <thead>
+        <tr>
+          <th>域名</th>
+          <th>{{if $user.cdn}}源站IP{{else}}目录{{/if}}</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      {{foreach from=$list item=row}}
+      <tr id='{{$row.id}}t'>
+        <td>
+          {{if $row.ssl}}<i class="fas fa-lock" style="color:#34c759;" title="SSL证书已配置"></i>{{/if}}
+          <a href='http://{{$row.name}}' target='_blank'>{{$row.name}}</a>
+        </td>
+        <td>{{$row.value}}{{if $row.proto}}&nbsp;({{$row.proto}}){{/if}}&nbsp;[<a href="javascript:domainEdit('{{$row.name}},{{$row.value}}{{if $row.proto}}({{$row.proto}}){{/if}}')">修改</a>]
+        <script type="text/javascript">
+          function domainEdit(name) {
+            var nameArr = name.split(",");
+            document.getElementById('domain').setAttribute('disabled', 'disabled');
+            document.getElementById('domain').value = nameArr[0];
+            document.getElementById("subdir").value = nameArr[1];
+          }
+        </script></td>
+        <td>
+          [<a href="javascript:domain_del('{{$row.name}}',{{$row.id}})" style="color:var(--red);">删除</a>]
+          {{if $user.cdn && $ssl}}&nbsp;[<a href="?c=index&a=domainSslForm&domain={{$row.name}}">SSL证书</a>]{{/if}}
+        </td>
+      </tr>
+      {{/foreach}}
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <span class="card-label" style="margin-bottom:16px;"><i class="fas fa-plus-circle" style="margin-right:6px;"></i> 增加域名绑定</span>
+  <p style="font-size:14px; color:var(--gray-400); margin-bottom:16px;">在添加绑定之前请先解析域名：<strong>{{$domain_note}}</strong></p>
+  <form name='nodeform' action="javascript:domain_add();" method="post">
+    <div class="form-row">
+      <span class="form-label" style="width:100px;">域名</span>
+      <input type='text' class="form-control" name='domain' id='domain' value="{{$domain.domain}}" placeholder="如：123.com" style="max-width:400px;">
+    </div>
+    {{if $subdir_flag}}
+    <div class="form-row">
+      <span class="form-label" style="width:100px;">{{if $user.cdn}}源站IP{{else}}目录{{/if}}</span>
+      <input type='text' name='subdir' class="form-control" id='subdir' value="{{$default_subdir}}" style="max-width:400px;">
+    </div>
+    {{if $user.cdn}}
+    <div class="form-row">
+      <span class="form-label" style="width:100px;">回源协议</span>
+      <select name="proto" id="proto" onchange="if(this.value=='https')showAlert('选择此项必须先在源站配置好SSL证书')" style="max-width:300px;">
+        <option value="http">http</option>
+        <option value="https">https</option>
+        <option value="follow">协议跟随</option>
+        {{if getRole('admin')}}
+        <option value="tcp">tcp</option>{{/if}}
+      </select>
+    </div>
+    {{/if}}
+    {{/if}}
+    <div style="display:flex; gap:12px; margin-top:8px;">
+      <input type="button" class="btn btn-primary" onclick='domain_add();' value="确定">
+      <input type="button" class="btn btn-secondary" onclick='piao_domain_import();' value="批量增加">
+    </div>
+  </form>
+</div>
+<script>nodeform.domain.focus();</script>

@@ -1,0 +1,130 @@
+<script src='{{$PSTATIC}}/style/common.js'></script>
+<link rel="stylesheet" href="{{$STATIC}}/webftp/editor.css?v=3311413">
+<script type='text/javascript'>
+function decodeFileValue(value) { return decodeURIComponent(String(value || '').replace(/\+/g, '%20')); }
+var cwd = decodeFileValue('{{urlencode($cwd)}}');
+var dflog = null;
+var left = null;
+function getFileBadge(type, filename, isDir) {
+  if (isDir) return '<span style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#dbeafe,#bfdbfe);color:#1d4ed8;margin-right:10px;"><i class="fas fa-folder"></i></span>';
+  if (type === 'zip') return '<span style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#fef3c7,#fde68a);color:#b45309;margin-right:10px;"><i class="fas fa-file-archive"></i></span>';
+  if (/\.sql(\.7z)?$/i.test(filename)) return '<span style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#dcfce7,#bbf7d0);color:#15803d;margin-right:10px;"><i class="fas fa-database"></i></span>';
+  if (/\.(php|js|css|html|htm|json|xml|conf|ini|txt|md)$/i.test(filename)) return '<span style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#ede9fe,#ddd6fe);color:#6d28d9;margin-right:10px;"><i class="fas fa-file-code"></i></span>';
+  if (/\.(png|jpg|jpeg|gif|webp|svg|ico)$/i.test(filename)) return '<span style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#fae8ff,#f5d0fe);color:#a21caf;margin-right:10px;"><i class="fas fa-image"></i></span>';
+  if (/\.(mp4|avi|mov|mkv|flv)$/i.test(filename)) return '<span style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#fee2e2,#fecaca);color:#dc2626;margin-right:10px;"><i class="fas fa-film"></i></span>';
+  return '<span style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#f3f4f6,#e5e7eb);color:#4b5563;margin-right:10px;"><i class="fas fa-file"></i></span>';
+}
+</script>
+<script src='{{$STATIC}}/webftp/utils.js?v=3311413'></script>
+<script>
+function setbgcolor(id, color) { document.getElementById(id).style.backgroundColor = color; }
+var jq = jQuery.noConflict();
+var msg = '{{$msg}}';
+var defaulttop = '252px';
+jq(document).mousemove(function(){
+  var scrolltop = document.documentElement.scrollTop;
+  if (dflog) { dflog.position(left, scrolltop + parseInt(defaulttop) + 'px'); }
+});
+</script>
+
+<div class="page-header">
+  <h1>在线文件管理器</h1>
+</div>
+
+<div class="card">
+  <!-- Breadcrumb -->
+  <div style="margin-bottom:16px; font-size:14px; color:var(--gray-500);">
+    当前目录：
+    <a href='?c=webftp&a=cd&file=%2f' style="color:var(--blue);">根目录</a> /
+    {{foreach from=$cwds item=row}}
+      {{append var='dir' value=$row}}
+      {{append var='dir' value='/'}}
+      <a href='?c=webftp&a=cd&file=%2f{{urlencode(implode($dir))}}' style="color:var(--blue);">{{$row}}</a> /
+    {{/foreach}}
+  </div>
+
+  <!-- Toolbar -->
+  <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--gray-200);">
+    <a href='javascript:refresh()' class="btn btn-sm btn-secondary"><i class="fas fa-sync"></i> 刷新</a>
+    <a href='javascript:reversSelectAll()' class="btn btn-sm btn-secondary"><i class="fas fa-check-double"></i> 反选</a>
+    <a href='javascript:mkdir()' class="btn btn-sm btn-primary"><i class="fas fa-folder-plus"></i> 新建目录</a>
+    <a href='javascript:upload()' class="btn btn-sm btn-success"><i class="fas fa-upload"></i> 上传文件</a>
+    <a href='javascript:rmall()' class="btn btn-sm btn-danger"><i class="fas fa-trash"></i> 删除</a>
+    <a href='javascript:cutall()' class="btn btn-sm btn-secondary"><i class="fas fa-cut"></i> 剪切</a>
+    <a href='javascript:copyall()' class="btn btn-sm btn-secondary"><i class="fas fa-copy"></i> 复制</a>
+    <a href='?c=webftp&a=parse' class="btn btn-sm btn-secondary"><i class="fas fa-paste"></i> 粘贴</a>
+    <a href='javascript:compress("{{basename($cwd)}}")' class="btn btn-sm btn-secondary"><i class="fas fa-file-archive"></i> 压缩</a>
+    <a href='javascript:readonly(1)' class="btn btn-sm btn-secondary"><i class="fas fa-lock"></i> 只读</a>
+    <a href='javascript:readonly(0)' class="btn btn-sm btn-secondary"><i class="fas fa-unlock"></i> 可写</a>
+    <a href='?c=webftp&a=syncaccess' class="btn btn-sm btn-secondary"><i class="fas fa-sync-alt"></i> 重建属性</a>
+    <a href='javascript:addwget("{{$wgetdir}}")' class="btn btn-sm btn-secondary"><i class="fas fa-download"></i> 远程下载</a>
+  </div>
+
+  <!-- Parent dir link -->
+  <div style="margin-bottom:12px; padding:6px 0;">
+    <a href='?c=webftp&a=cd&file=..' style="display:inline-flex; align-items:center; gap:6px; font-size:14px;">
+      <i class="fas fa-level-up-alt"></i> 上级目录
+    </a>
+    <span style="margin-left:24px; font-size:12px; color:var(--gray-400);">如无法操作，请更换 Chrome 或 Firefox 浏览器。上传后缀为 sql、zip 格式的文件，文件后面会自动显示导入、解压按钮</span>
+  </div>
+
+  <!-- File list -->
+  <div class="table-wrap">
+    <table class="card-table">
+      <thead>
+        <tr>
+          <th style="width:40%;">文件名</th>
+          <th style="width:80px;">状态</th>
+          <th style="width:120px;">属性</th>
+          <th style="width:100px;">操作</th>
+          <th style="width:80px;">大小</th>
+          <th style="width:120px;">修改时间</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{foreach from=$files item=file}} {{$tr=$tr+1}}
+        <tr id='tr{{$tr}}' onMouseOver="setbgcolor('tr{{$tr}}','var(--gray-100)')" onMouseOut="setbgcolor('tr{{$tr}}','transparent')">
+          <td>
+            <input name='files[]' type='checkbox' value="{{urlencode($cwd)}}%2F{{urlencode($file.filename)}}" style="margin-right:8px;vertical-align:middle;">
+            <span style="display:inline-flex;align-items:center;vertical-align:middle;">
+              <script>document.write(getFileBadge(decodeFileValue('{{urlencode($file.type)}}'),decodeFileValue('{{urlencode($file.filename)}}'),{{if $file.dir}}true{{else}}false{{/if}}));</script>
+            </span>
+            <a href="javascript:getfile(decodeFileValue('{{urlencode($cwd)}}%2F{{urlencode($file.filename)}}'),{{$file.dir}})" style="font-weight:600;color:var(--gray-700);vertical-align:middle;">{{$file.filename}}</a>
+            {{if $file.type=='zip'}} <a href="javascript:decompress(decodeFileValue('{{urlencode($cwd)}}%2F{{urlencode($file.filename)}}'))" class="btn btn-sm btn-warning" style="margin-left:8px;">解压</a>{{/if}}
+            {{if substr($file.filename,-7)=='.sql.7z' || substr($file.filename,-4)=='.sql'}} <a href="javascript:mysqldumpin(decodeFileValue('{{urlencode($cwd)}}%2F{{urlencode($file.filename)}}'))" class="btn btn-sm btn-primary" style="margin-left:8px;">导入</a>{{/if}}
+            {{if substr($file.filename,-7)=='.web.7z'}} <a href="javascript:restoreweb(decodeFileValue('{{urlencode($cwd)}}%2F{{urlencode($file.filename)}}'))" class="btn btn-sm btn-success" style="margin-left:8px;">恢复</a>{{/if}}
+          </td>
+          <td>
+            {{if !$file.writable}}
+              <span title="只读"><i class="fas fa-lock" style="color:var(--red);"></i></span>
+            {{else}}
+              <span title="可写"><i class="fas fa-unlock" style="color:var(--green);"></i></span>
+            {{/if}}
+          </td>
+          <td>
+            <a href="javascript:file_access(decodeFileValue('{{urlencode($cwd)}}%2F{{urlencode($file.filename)}}'),{{$file.dir}},decodeFileValue('{{urlencode($file.propty)}}'))" style="font-size:13px;">属性</a>
+            {{if $file.propty=='deny'}} <span class="tag tag-red">锁定</span>{{/if}}
+            {{if $file.propty=='static'}} <span class="tag tag-blue">静态</span>{{/if}}
+            {{if substr($file.propty,0,5)=='auth:'}} <span class="tag tag-orange">HTTP认证</span>{{/if}}
+            {{if substr($file.propty,0,3)=='ip:'}} <span class="tag tag-blue">IP限制</span>{{/if}}
+          </td>
+          <td>
+            [<a href="javascript:rmfile(decodeFileValue('{{urlencode($cwd)}}%2F{{urlencode($file.filename)}}'))" style="color:var(--red);">删除</a>]
+            [<a href="javascript:rename(decodeFileValue('{{urlencode($cwd)}}%2F{{urlencode($file.filename)}}'))">改名</a>]
+            {{if !$file.dir}}[<a href="javascript:editfrom(decodeFileValue('{{urlencode($cwd)}}%2F{{urlencode($file.filename)}}'))">编辑</a>]{{/if}}
+          </td>
+          <td>
+            {{if $file.dir}} &lt;DIR&gt;
+            {{else}}
+              {{if $file.info[7]>1048576}}{{number_format($file.info[7]/1048576, 2,'.', '')}}MB
+              {{elseif $file.info[7]>1024}}{{number_format($file.info[7]/1024, 2, '.', '')}}KB
+              {{else}}{{$file.info[7]}}{{/if}}
+            {{/if}}
+          </td>
+          <td>{{if $file.dir}}-{{else}}{{date("Y-m-d H:i:s",$file.info[9])}}{{/if}}</td>
+        </tr>
+        {{/foreach}}
+      </tbody>
+    </table>
+  </div>
+</div>

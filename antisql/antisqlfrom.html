@@ -1,0 +1,54 @@
+<script language='javascript' src='{{$STATIC}}js/antisql.js'></script>
+<div class='pro_msg' style="display:none" id='msg'></div>
+
+<div class="page-header">
+  <h1>防SQL注入</h1>
+  <p>配置SQL注入过滤规则</p>
+</div>
+
+<div class="card" style="margin-bottom:24px;">
+  <span class="card-label" style="margin-bottom:12px;"><i class="fas fa-list" style="margin-right:6px;"></i> 过滤规则列表</span>
+  <div class="table-wrap">
+    <table class="card-table">
+      <thead><tr><th>操作</th><th>过滤参数值</th><th>编码</th><th>过滤方式</th></tr></thead>
+      <tbody>
+        {{foreach from=$sql item=row}}
+        <tr>
+          <td><a href="javascript:antisql_del({{$row.id}})" style="color:var(--red);">删除</a></td>
+          <td>{{$row.value}}</td>
+          <td>{{$row.charset}}</td>
+          <td>{{if $row.get==1}}GET {{/if}}{{if $row.post==1}}POST{{/if}}</td>
+        </tr>
+        {{/foreach}}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <span class="card-label" style="margin-bottom:16px;"><i class="fas fa-plus-circle" style="margin-right:6px;"></i> 功能参数设置</span>
+  <form action='?c=antisql&a=antisqlAdd' method='post' name='form'>
+    <div class="form-group">
+      <div style="display:flex; align-items:center; gap:16px;">
+        <span class="form-label" style="margin-bottom:0;">功能开关</span>
+        {{if $at==0}}
+          <a onclick="javascript:antisql_checkon(1)" href="javascript:void(0);" class="btn btn-danger btn-sm"><i class="fas fa-times"></i> 当前状态：关闭</a>
+        {{else}}
+          <a onclick="javascript:antisql_checkon(2)" href="javascript:void(0);" class="btn btn-success btn-sm"><i class="fas fa-check"></i> 当前状态：开启</a>
+        {{/if}}
+        <span class="help-text">* 点击状态按钮可开启或关闭当前功能</span>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">禁止参数值（正则）</label>
+      <input name='param_value' id='param' class="form-input" style="max-width:400px;">
+      <div class="help-text"><a href='javascript:piao_msg();' style="color:var(--red);">帮助? 示例</a></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">编码</label>
+      <input name='charset' value='utf-8' id='charset' class="form-input" style="max-width:200px;">
+    </div>
+    <input type='button' onclick='antisql_add();' value='提交' class="btn btn-primary">
+  </form>
+</div>
+<script>form.param_value.focus();</script>

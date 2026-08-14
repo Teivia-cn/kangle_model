@@ -1,0 +1,23 @@
+<div class="page-header">
+  <h1>{{if $action=='add'}}增加域名绑定{{else}}修改域名绑定{{/if}}</h1>
+</div>
+
+<div class="card" style="max-width:600px;">
+  <span class="card-label" style="margin-bottom:16px;"><i class="fas fa-globe" style="margin-right:6px;"></i> 域名绑定</span>
+  <form name='nodeform' action="?c=domain&a={{$action}}" method="post">
+    <div class="form-group">
+      <label class="form-label">域名</label>
+      <input type='text' name='domain' id='domain' value="{{$domain.domain}}" class="form-input">
+    </div>
+    {{if $subdir_flag}}
+    <div class="form-group">
+      <label class="form-label">子目录</label>
+      <input type='text' name='subdir' id='subdir' value="{{$default_subdir}}" class="form-input">
+    </div>
+    {{/if}}
+    <div style="text-align:center; padding-top:8px;">
+      <input type="submit" value="确定" class="btn btn-primary">
+    </div>
+  </form>
+</div>
+{{dispatch c='index' a='foot'}}
